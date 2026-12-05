@@ -1,0 +1,47 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ambulancias Oriente SAS - Sistema de AtenciÃ³n Prehospitalaria</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-box">
+            <div class="logo-section">
+                <img src="iconos/icono.jpeg" alt="Logo Ambulancias Oriente" class="logo">
+                <h1>Ambulancias Oriente SAS</h1>
+                <p class="subtitle">Sistema de AtenciÃ³n Prehospitalaria</p>
+            </div>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Usuario</label>
+                    <input type="text" id="username" name="username" required placeholder="Ingrese su usuario">
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">ContraseÃ±a</label>
+                    <input type="password" id="password" name="password" required placeholder="Ingrese su contraseÃ±a">
+                </div>
+                
+                <button type="submit" class="btn-login">Iniciar SesiÃ³n</button>
+            </form>
+            
+            <div id="loginError" class="error-message" style="display: none;"></div>
+            
+            <div class="company-info">
+                <p><strong>NIT:</strong> 900.226.225</p>
+                <p><strong>TelÃ©fono:</strong> 310 354 2568</p>
+                <p style="margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                    <small>Â¿Necesita crear usuarios? <a href="admin.html" style="color: var(--secondary-color); text-decoration: none; font-weight: bold;">Ir a AdministraciÃ³n</a></small>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formato de Atención Prehospitalaria</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="form-container">
+        <!-- Header -->
+        <header class="form-header">
+            <div class="header-content">
+                <img src="iconos/logo.jpeg" alt="Logo" class="form-logo">
+                <div class="header-text">
+                    <h1>AMBULANCIAS ORIENTE SAS</h1>
+                    <p>FORMATO DE ATENCIÓN PREHOSPITALARIA</p>
+                </div>
+                <div class="header-info">
+                    <p><strong>NIT:</strong> 900.226.225</p>
+                    <p><strong>Tel:</strong> 310 354 2568</p>
+                </div>
+            </div>
+            <button class="btn-logout" onclick="logout()">Cerrar Sesión</button>
+        </header>
+
+        <form id="medicalForm">
+            <!-- Información del Paciente -->
+            <section class="form-section">
+                <h2>DATOS DEL PACIENTE</h2>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="firstName">Nombre</label>
+                        <input type="text" id="firstName" name="firstName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="lastName">Apellido</label>
+                        <input type="text" id="lastName" name="lastName" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="idType">Tipo de Identificación</label>
+                        <select id="idType" name="idType" required>
+                            <option value="">Seleccionar</option>
+                            <option value="CC">Cédula de Ciudadanía</option>
+                            <option value="CE">Cédula de Extranjería</option>
+                            <option value="PA">Pasaporte</option>
+                            <option value="TI">Tarjeta de Identidad</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="idNumber">Número de Identificación</label>
+                        <input type="text" id="idNumber" name="idNumber" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="age">Edad</label>
+                        <input type="number" id="age" name="age" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="dateOfBirth">Fecha de Nacimiento</label>
+                        <input type="date" id="dateOfBirth" name="dateOfBirth">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="sex">Sexo</label>
+                        <select id="sex" name="sex" required>
+                            <option value="">Seleccionar</option>
+                            <option value="M">Masculino</option>
+                            <option value="F">Femenino</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Teléfono de Contacto</label>
+                        <input type="tel" id="phone" name="phone">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group full-width">
+                        <label for="address">Dirección</label>
+                        <input type="text" id="address" name="address" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="city">Ciudad</label>
+                        <input type="text" id="city" name="city" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="neighborhood">Barrio</label>
+                        <input type="text" id="neighborhood" name="neighborhood">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="insurance">Aseguradora/EPS</label>
+                        <input type="text" id="insurance" name="insurance">
+                    </div>
+                    <div class="form-group">
+                        <label for="policyNumber">Número de Póliza</label>
+                        <input type="text" id="policyNumber" name="policyNumber">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Responsable del Paciente -->
+            <section class="form-section">
+                <h2>RESPONSABLE DEL PACIENTE</h2>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="responsibleName">Nombre del Responsable</label>
+                        <input type="text" id="responsibleName" name="responsibleName">
+                    </div>
+                    <div class="form-group">
+                        <label for="responsiblePhone">Teléfono del Responsable</label>
+                        <input type="tel" id="responsiblePhone" name="responsiblePhone">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group full-width">
+                        <label for="responsibleRelation">Relación con el Paciente</label>
+                        <input type="text" id="responsibleRelation" name="responsibleRelation">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Signos Vitales -->
+            <section class="form-section">
+                <h2>SIGNOS VITALES</h2>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="bloodPressure">Presión Arterial (mmHg)</label>
+                        <input type="text" id="bloodPressure" name="bloodPressure" placeholder="Ej: 120/80">
+                    </div>
+                    <div class="form-group">
+                        <label for="heartRate">Frecuencia Cardíaca (lpm)</label>
+                        <input type="number" id="heartRate" name="heartRate">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="respiratoryRate">Frecuencia Respiratoria (rpm)</label>
+                        <input type="number" id="respiratoryRate" name="respiratoryRate">
+                    </div>
+                    <div class="form-group">
+                        <label for="oxygenSaturation">Saturación de O₂ (%)</label>
+                        <input type="number" id="oxygenSaturation" name="oxygenSaturation" min="0" max="100">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="temperature">Temperatura (°C)</label>
+                        <input type="number" id="temperature" name="temperature" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label for="bloodGlucose">Glucometría (mg/dL)</label>
+                        <input type="number" id="bloodGlucose" name="bloodGlucose">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group full-width">
+                        <label for="painScale">Escala de Dolor (0-10)</label>
+                        <input type="number" id="painScale" name="painScale" min="0" max="10">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Motivo de la Consulta -->
+            <section class="form-section">
+                <h2>MOTIVO DE LA CONSULTA</h2>
+                
+                <div class="form-row">
+                    <div class="form-group full-width">
+                        <label for="reasonForCare">Razón de la Atención</label>
+                        <textarea id="reasonForCare" name="reasonForCare" required rows="3"></textarea>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Enfermedad Actual -->
+            <section class="form-section">
+                <h2>ENFERMEDAD ACTUAL</h2>
+                
+                <div class="form-row">
+                    <div class="form-group full-width">
+                        <label for="currentIllness">Descripción de la Enfermedad Actual</label>
+                        <textarea id="currentIllness" name="currentIllness" required rows="4"></textarea>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group full-width">
+                        <label for="allergies">Alergias Conocidas</label>
+                        <textarea id="allergies" name="allergies" rows="2"></textarea>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group full-width">
+                        <label for="medications">Medicamentos que Toma</label>
+                        <textarea id="medications" name="medications" rows="2"></textarea>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Procedimientos Realizados -->
+            <section class="form-section">
+                <h2>PROCEDIMIENTOS REALIZADOS</h2>
+                
+                <div class="form-row">
+                    <div class="form-group full-width">
+                        <label for="procedures">Describa los Procedimientos</label>
+                        <textarea id="procedures" name="procedures" rows="4"></textarea>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="oxygenUsed">Oxígeno Utilizado</label>
+                        <select id="oxygenUsed" name="oxygenUsed">
+                            <option value="">Seleccionar</option>
+                            <option value="Si">Sí</option>
+                            <option value="No">No</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="oxygenFlow">Flujo de Oxígeno (L/min)</label>
+                        <input type="number" id="oxygenFlow" name="oxygenFlow">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="ivAccess">Acceso Intravenoso</label>
+                        <select id="ivAccess" name="ivAccess">
+                            <option value="">Seleccionar</option>
+                            <option value="Si">Sí</option>
+                            <option value="No">No</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="medications">Medicamentos Administrados</label>
+                        <input type="text" id="medicamentsAdministered" name="medicamentsAdministered">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Destino y Conducta Final -->
+            <section class="form-section">
+                <h2>DESTINO Y CONDUCTA FINAL</h2>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="transfer">Requiere Transferencia</label>
+                        <select id="transfer" name="transfer" required>
+                            <option value="">Seleccionar</option>
+                            <option value="Si">Sí</option>
+                            <option value="No">No</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="destiny">Destino/Centro de Salud</label>
+                        <input type="text" id="destiny" name="destiny">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group full-width">
+                        <label for="finalConduct">Conducta Final</label>
+                        <textarea id="finalConduct" name="finalConduct" required rows="3"></textarea>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="patientConsent">Consentimiento del Paciente</label>
+                        <select id="patientConsent" name="patientConsent" required>
+                            <option value="">Seleccionar</option>
+                            <option value="Si">Sí</option>
+                            <option value="No">No</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Datos de Atención -->
+            <section class="form-section">
+                <h2>DATOS DE LA ATENCIÓN</h2>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="dateOfService">Fecha de Atención</label>
+                        <input type="date" id="dateOfService" name="dateOfService" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="timeOfService">Hora de Atención</label>
+                        <input type="time" id="timeOfService" name="timeOfService" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="ambulanceNumber">Número de Ambulancia</label>
+                        <input type="text" id="ambulanceNumber" name="ambulanceNumber">
+                    </div>
+                    <div class="form-group">
+                        <label for="driverId">Conductor/ID</label>
+                        <input type="text" id="driverId" name="driverId">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group full-width">
+                        <label for="paramedics">Personal Paramédico</label>
+                        <input type="text" id="paramedics" name="paramedics">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Firmas -->
+            <section class="form-section signatures">
+                <h2>FIRMAS Y AUTORIZACIÓN</h2>
+                
+                <div class="signature-section">
+                    <div class="signature-box">
+                        <div class="signature-line"></div>
+                        <p class="signature-label">Firma del Paciente o Responsable</p>
+                        <p class="signature-date">Fecha: _______________</p>
+                    </div>
+
+                    <div class="signature-box">
+                        <div class="signature-line"></div>
+                        <p class="signature-label">Firma del Profesional de la Salud</p>
+                        <p class="signature-label"><strong id="medicalProfessionalName">Nombre: _______________</strong></p>
+                        <p class="signature-label"><strong>Registro Profesional: _______________</strong></p>
+                        <p class="signature-date">Fecha: _______________</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Botones de Acción -->
+            <section class="form-actions">
+                <button type="submit" class="btn-submit">Guardar Formato</button>
+                <button type="reset" class="btn-reset">Limpiar Formulario</button>
+                <button type="button" class="btn-print" onclick="window.print()">Imprimir</button>
+            </section>
+        </form>
+
+        <div id="successMessage" class="success-message" style="display: none;"></div>
+        <div id="errorMessage" class="error-message" style="display: none;"></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

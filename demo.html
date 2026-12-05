@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Demo - Ambulancias Oriente</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .demo-container {
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+
+        .demo-box {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 30px;
+        }
+
+        .demo-box h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .demo-box p {
+            text-align: center;
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .credentials-box {
+            background-color: var(--light-gray);
+            border-left: 4px solid var(--secondary-color);
+            padding: 20px;
+            border-radius: 4px;
+            margin: 20px 0;
+        }
+
+        .credentials-box h3 {
+            color: var(--primary-color);
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+
+        .credential-item {
+            background: var(--white);
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 4px;
+            border-left: 3px solid var(--secondary-color);
+            font-family: monospace;
+            font-size: 13px;
+        }
+
+        .credential-item .label {
+            color: #666;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .credential-item .value {
+            color: var(--primary-color);
+            font-weight: bold;
+            word-break: break-all;
+        }
+
+        .info-box {
+            background-color: #e3f2fd;
+            border-left: 4px solid var(--secondary-color);
+            padding: 15px;
+            border-radius: 4px;
+            margin: 20px 0;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .info-box strong {
+            color: var(--primary-color);
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+            flex-direction: column;
+        }
+
+        .buttons button {
+            padding: 12px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .success-message {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: var(--success-color);
+            padding: 15px;
+            border-radius: 4px;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .role-badges {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .badge {
+            background-color: var(--secondary-color);
+            color: var(--white);
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <div class="demo-box">
+            <h1>🚀 Demo del Sistema</h1>
+            <p>Ambulancias Oriente SAS - Usuarios de Demostración</p>
+
+            <div id="demoStatus"></div>
+
+            <div class="info-box">
+                <strong>✓ Sistema configurado con usuarios de prueba</strong>
+                <p style="margin-top: 10px; margin-bottom: 0;">Estos usuarios están precargados para que pueda explorar el sistema. Puede cambiarlos o crear otros en el Panel de Administración.</p>
+            </div>
+
+            <div class="credentials-box">
+                <h3>👤 Usuarios Disponibles</h3>
+
+                <div class="credential-item">
+                    <div class="label">👨‍💼 ADMINISTRADOR</div>
+                    <div class="value">Usuario: admin</div>
+                    <div class="value">Contraseña: admin123</div>
+                    <div class="role-badges">
+                        <span class="badge">Admin</span>
+                    </div>
+                </div>
+
+                <div class="credential-item">
+                    <div class="label">👨‍⚕️ MÉDICO</div>
+                    <div class="value">Usuario: medico1</div>
+                    <div class="value">Contraseña: medico123</div>
+                    <div class="role-badges">
+                        <span class="badge">Médico</span>
+                    </div>
+                </div>
+
+                <div class="credential-item">
+                    <div class="label">🏥 PARAMEDICO</div>
+                    <div class="value">Usuario: paramedico1</div>
+                    <div class="value">Contraseña: paramedico123</div>
+                    <div class="role-badges">
+                        <span class="badge">Paramedico</span>
+                    </div>
+                </div>
+
+                <div class="credential-item">
+                    <div class="label">🚑 CONDUCTOR</div>
+                    <div class="value">Usuario: conductor1</div>
+                    <div class="value">Contraseña: conductor123</div>
+                    <div class="role-badges">
+                        <span class="badge">Conductor</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <strong>📝 Próximos pasos:</strong>
+                <ol style="margin: 10px 0 0 0; padding-left: 20px;">
+                    <li>Haga clic en "Iniciar Demo"</li>
+                    <li>Será redirigido al login</li>
+                    <li>Use cualquier usuario de arriba</li>
+                    <li>Explore el sistema</li>
+                </ol>
+            </div>
+
+            <div class="info-box" style="background-color: #fff3cd; border-left-color: var(--warning-color); color: #856404;">
+                <strong>⚠️ Importante:</strong> Los datos de demostración se guardan en su navegador. Para producción, cree nuevas credenciales en el Panel de Administración.
+            </div>
+
+            <div class="buttons">
+                <button class="btn-submit" onclick="initializeDemo()">✓ Iniciar Demo</button>
+                <button class="btn-submit" onclick="goToLogin()">🔐 Ir a Login</button>
+                <button class="btn-submit" onclick="goToAdmin()">⚙️ Panel de Admin</button>
+            </div>
+
+            <p style="text-align: center; margin-top: 20px; font-size: 12px; color: #999;">
+                💡 Tip: Puede crear más usuarios desde el Panel de Administración
+            </p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            checkDemoStatus();
+        });
+
+        function checkDemoStatus() {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const statusDiv = document.getElementById('demoStatus');
+
+            if (users.length === 0) {
+                statusDiv.innerHTML = `
+                    <div class="info-box" style="background-color: #fff3cd; border-left-color: var(--warning-color); color: #856404;">
+                        <strong>ℹ️ Demo no inicializada</strong><br>
+                        Haga clic en "Iniciar Demo" para cargar los usuarios de prueba.
+                    </div>
+                `;
+            } else {
+                statusDiv.innerHTML = `
+                    <div class="success-message">
+                        ✓ Demo ya está inicializada (${users.length} usuario${users.length !== 1 ? 's' : ''})
+                    </div>
+                `;
+            }
+        }
+
+        function initializeDemo() {
+            // Check if already initialized
+            const existing = JSON.parse(localStorage.getItem('users') || '[]');
+            if (existing.length > 0) {
+                if (!confirm('Ya hay usuarios en el sistema. ¿Desea reinicializarlos?')) {
+                    return;
+                }
+            }
+
+            // Create demo users
+            const demoUsers = [
+                {
+                    id: '1001',
+                    username: 'admin',
+                    fullName: 'Administrador Sistema',
+                    password: btoa('admin123'),
+                    role: 'Administrador',
+                    email: 'admin@ambulancias-oriente.com',
+                    phone: '310 354 2568',
+                    createdAt: new Date().toISOString(),
+                    lastLogin: null
+                },
+                {
+                    id: '1002',
+                    username: 'medico1',
+                    fullName: 'Dr. Carlos López García',
+                    password: btoa('medico123'),
+                    role: 'Medico',
+                    email: 'carlos.lopez@ambulancias-oriente.com',
+                    phone: '310 354 2569',
+                    createdAt: new Date().toISOString(),
+                    lastLogin: null
+                },
+                {
+                    id: '1003',
+                    username: 'paramedico1',
+                    fullName: 'Juan Pérez Rodríguez',
+                    password: btoa('paramedico123'),
+                    role: 'Paramedico',
+                    email: 'juan.perez@ambulancias-oriente.com',
+                    phone: '310 354 2570',
+                    createdAt: new Date().toISOString(),
+                    lastLogin: null
+                },
+                {
+                    id: '1004',
+                    username: 'conductor1',
+                    fullName: 'Miguel Ángel Martínez',
+                    password: btoa('conductor123'),
+                    role: 'Conductor',
+                    email: 'miguel.martinez@ambulancias-oriente.com',
+                    phone: '310 354 2571',
+                    createdAt: new Date().toISOString(),
+                    lastLogin: null
+                }
+            ];
+
+            // Save to localStorage
+            localStorage.setItem('users', JSON.stringify(demoUsers));
+
+            // Show success
+            alert(`✓ Demo inicializada con ${demoUsers.length} usuarios de prueba`);
+            checkDemoStatus();
+
+            // Redirect to login
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 1500);
+        }
+
+        function goToLogin() {
+            window.location.href = 'index.html';
+        }
+
+        function goToAdmin() {
+            window.location.href = 'admin.html';
+        }
+    </script>
+</body>
+</html>

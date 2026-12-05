@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inicializar Sistema - Ambulancias Oriente</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .init-container {
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+
+        .init-box {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .init-box h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .init-box p {
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .init-steps {
+            text-align: left;
+            background-color: var(--light-gray);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .init-steps ol {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .init-steps li {
+            margin: 10px 0;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .init-code {
+            background-color: #f5f5f5;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+            margin: 15px 0;
+            text-align: left;
+            overflow-x: auto;
+        }
+
+        .init-code code {
+            color: var(--danger-color);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-group button {
+            flex: 1;
+        }
+
+        .success-info {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: var(--success-color);
+            padding: 15px;
+            border-radius: 4px;
+            margin: 15px 0;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="init-container">
+        <div class="init-box">
+            <h1>🚀 Inicializar Sistema</h1>
+            <p>Ambulancias Oriente SAS - Sistema de Atención Prehospitalaria</p>
+
+            <div id="initContent"></div>
+
+            <div class="btn-group">
+                <button class="btn-submit" onclick="goToAdmin()">Ir a Panel de Admin</button>
+                <button class="btn-submit" onclick="goToLogin()">Ir a Login</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            checkInitStatus();
+        });
+
+        function checkInitStatus() {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const initContent = document.getElementById('initContent');
+
+            if (users.length === 0) {
+                // No users - show initialization guide
+                initContent.innerHTML = `
+                    <div class="success-info">
+                        ℹ️ El sistema está listo pero necesita al menos un usuario administrador.
+                    </div>
+
+                    <div class="init-steps">
+                        <h3>Pasos para inicializar:</h3>
+                        <ol>
+                            <li>Haga clic en "Ir a Panel de Admin"</li>
+                            <li>En la sección "Crear Usuario", ingrese los datos</li>
+                            <li>Asigne el rol "Administrador"</li>
+                            <li>Haga clic en "Crear Usuario"</li>
+                            <li>Ahora podrá acceder con esas credenciales</li>
+                        </ol>
+                    </div>
+
+                    <div class="success-info">
+                        💡 Una vez creado el primer administrador, podrá crear más usuarios desde el panel.
+                    </div>
+                `;
+            } else {
+                // Users exist
+                const adminCount = users.filter(u => u.role === 'Administrador').length;
+                
+                initContent.innerHTML = `
+                    <div class="success-info">
+                        ✓ Sistema inicializado correctamente
+                    </div>
+
+                    <div style="text-align: left; background-color: var(--light-gray); padding: 15px; border-radius: 8px; margin: 20px 0;">
+                        <p><strong>Estado:</strong></p>
+                        <p>Total de usuarios: <strong>${users.length}</strong></p>
+                        <p>Administradores: <strong>${adminCount}</strong></p>
+                        <p style="margin-top: 15px; color: #666; font-size: 13px;">
+                            Use las credenciales de un usuario registrado para acceder al sistema.
+                        </p>
+                    </div>
+                `;
+            }
+        }
+
+        function goToAdmin() {
+            window.location.href = 'admin.html';
+        }
+
+        function goToLogin() {
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

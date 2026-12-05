@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración - Ambulancias Oriente</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .admin-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .admin-header {
+            background-color: var(--primary-color);
+            color: var(--white);
+            padding: 20px;
+            border-radius: 8px 8px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-panel {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 0 0 8px 8px;
+            padding: 30px;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            border: none;
+            background-color: transparent;
+            color: var(--text-color);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            color: var(--secondary-color);
+            border-bottom-color: var(--secondary-color);
+        }
+
+        .tab-btn:hover {
+            color: var(--secondary-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .user-form {
+            background-color: var(--light-gray);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        .user-form .form-row {
+            margin-bottom: 15px;
+        }
+
+        .users-list {
+            margin-top: 20px;
+        }
+
+        .user-card {
+            background-color: var(--light-gray);
+            border-left: 4px solid var(--secondary-color);
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-info h3 {
+            margin: 0 0 5px 0;
+            color: var(--primary-color);
+            font-size: 16px;
+        }
+
+        .user-info p {
+            margin: 3px 0;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .user-badge {
+            display: inline-block;
+            background-color: var(--secondary-color);
+            color: var(--white);
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+
+        .user-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-delete {
+            background-color: var(--danger-color);
+            color: var(--white);
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background-color 0.3s;
+        }
+
+        .btn-delete:hover {
+            background-color: #c82333;
+        }
+
+        .btn-reset-pwd {
+            background-color: var(--warning-color);
+            color: var(--text-color);
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background-color 0.3s;
+        }
+
+        .btn-reset-pwd:hover {
+            background-color: #e0a800;
+        }
+
+        .info-box {
+            background-color: #e3f2fd;
+            border-left: 4px solid var(--secondary-color);
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+
+        .info-box h3 {
+            margin: 0 0 10px 0;
+            color: var(--primary-color);
+        }
+
+        .info-box p {
+            margin: 5px 0;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .info-box code {
+            background-color: var(--white);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: monospace;
+            color: var(--danger-color);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background-color: var(--light-gray);
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        .stat-card .number {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--secondary-color);
+            margin: 10px 0;
+        }
+
+        .stat-card .label {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .danger-zone {
+            border: 2px solid var(--danger-color);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+        }
+
+        .danger-zone h3 {
+            color: var(--danger-color);
+            margin-top: 0;
+        }
+
+        .danger-zone p {
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Admin Header -->
+        <div class="admin-header">
+            <div>
+                <h1>Panel de Administración</h1>
+                <p style="margin: 5px 0 0 0; opacity: 0.9;">Gestión de Usuarios - Ambulancias Oriente SAS</p>
+            </div>
+            <button class="btn-logout" onclick="logoutAdmin()">Salir</button>
+        </div>
+
+        <!-- Admin Panel -->
+        <div class="admin-panel">
+            <!-- Tabs -->
+            <div class="tab-buttons">
+                <button class="tab-btn active" onclick="showTab('usuarios')">👥 Usuarios</button>
+                <button class="tab-btn" onclick="showTab('crear')">➕ Crear Usuario</button>
+                <button class="tab-btn" onclick="showTab('seguridad')">🔒 Seguridad</button>
+            </div>
+
+            <!-- Tab: Usuarios -->
+            <div id="usuarios" class="tab-content active">
+                <h2>Lista de Usuarios Registrados</h2>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="label">Total de Usuarios</div>
+                        <div class="number" id="totalUsers">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">Administradores</div>
+                        <div class="number" id="adminUsers">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">Personal Médico</div>
+                        <div class="number" id="medicUsers">0</div>
+                    </div>
+                </div>
+
+                <div id="usersList" class="users-list"></div>
+            </div>
+
+            <!-- Tab: Crear Usuario -->
+            <div id="crear" class="tab-content">
+                <h2>Crear Nuevo Usuario</h2>
+                
+                <div class="info-box">
+                    <h3>ℹ️ Información Importante</h3>
+                    <p>Los usuarios creados aquí podrán acceder al sistema. Se recomienda usar contraseñas seguras (mínimo 6 caracteres).</p>
+                </div>
+
+                <form id="createUserForm" class="user-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="newUsername">Nombre de Usuario</label>
+                            <input type="text" id="newUsername" required placeholder="Ej: juan.perez">
+                        </div>
+                        <div class="form-group">
+                            <label for="newFullName">Nombre Completo</label>
+                            <input type="text" id="newFullName" required placeholder="Ej: Juan Pérez García">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="newPassword">Contraseña</label>
+                            <input type="password" id="newPassword" required placeholder="Mínimo 6 caracteres">
+                        </div>
+                        <div class="form-group">
+                            <label for="confirmPassword">Confirmar Contraseña</label>
+                            <input type="password" id="confirmPassword" required placeholder="Repita la contraseña">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="userRole">Rol/Cargo</label>
+                            <select id="userRole" required>
+                                <option value="">Seleccionar rol</option>
+                                <option value="Paramedico">Paramédico</option>
+                                <option value="Medico">Médico</option>
+                                <option value="Conductor">Conductor</option>
+                                <option value="Administrador">Administrador</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="userEmail">Correo (Opcional)</label>
+                            <input type="email" id="userEmail" placeholder="correo@ejemplo.com">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label for="userPhone">Teléfono (Opcional)</label>
+                            <input type="tel" id="userPhone" placeholder="310 354 2568">
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 20px;">
+                        <button type="submit" class="btn-submit">Crear Usuario</button>
+                    </div>
+                </form>
+
+                <div id="createUserMessage"></div>
+            </div>
+
+            <!-- Tab: Seguridad -->
+            <div id="seguridad" class="tab-content">
+                <h2>Configuración de Seguridad</h2>
+
+                <div class="info-box">
+                    <h3>🔐 Estado del Sistema</h3>
+                    <p><strong>Almacenamiento:</strong> LocalStorage (Navegador)</p>
+                    <p><strong>Conexión BD:</strong> MongoDB (Configurada pero opcional)</p>
+                    <p><strong>Encriptación:</strong> Base64 (Recomendación: usar bcrypt en backend)</p>
+                </div>
+
+                <h3>Acciones de Mantenimiento</h3>
+                
+                <div class="action-buttons">
+                    <button class="btn-submit" onclick="exportUsers()">📥 Exportar Usuarios (JSON)</button>
+                    <button class="btn-submit" onclick="importUsers()">📤 Importar Usuarios</button>
+                    <button class="btn-submit" onclick="backupDatabase()">💾 Realizar Respaldo</button>
+                </div>
+
+                <div class="danger-zone">
+                    <h3>⚠️ Zona de Peligro</h3>
+                    <p>Estas acciones son irreversibles. Use con cuidado.</p>
+                    <div class="action-buttons">
+                        <button class="btn-delete" onclick="resetAllUsers()">🗑️ Eliminar Todos los Usuarios</button>
+                        <button class="btn-delete" onclick="resetDatabase()">🔄 Reiniciar Base de Datos</button>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 30px;">Información del Sistema</h3>
+                <div class="info-box">
+                    <p><strong>Versión:</strong> 1.0.0</p>
+                    <p><strong>Fecha del Sistema:</strong> <span id="systemDate"></span></p>
+                    <p><strong>Almacenamiento Disponible:</strong> <span id="storageInfo"></span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Input oculto para importar -->
+    <input type="file" id="importFile" accept=".json" style="display:none;">
+
+    <script>
+        // Check if user is admin
+        function checkAdminAccess() {
+            const token = localStorage.getItem('token');
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            
+            if (!token || user.role !== 'Administrador') {
+                alert('Acceso denegado. Solo administradores pueden acceder.');
+                window.location.href = 'index.html';
+            }
+        }
+
+        // Initialize admin panel
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAdminAccess();
+            loadUsers();
+            updateSystemInfo();
+            
+            // Handle form submission
+            document.getElementById('createUserForm').addEventListener('submit', createUser);
+        });
+
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function loadUsers() {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const usersList = document.getElementById('usersList');
+
+            if (users.length === 0) {
+                usersList.innerHTML = '<div class="empty-state"><p>No hay usuarios registrados. Cree el primer usuario.</p></div>';
+                updateStats(users);
+                return;
+            }
+
+            usersList.innerHTML = '';
+            users.forEach((user, index) => {
+                const userCard = document.createElement('div');
+                userCard.className = 'user-card';
+                userCard.innerHTML = `
+                    <div class="user-info">
+                        <h3>${user.fullName}</h3>
+                        <p><strong>Usuario:</strong> ${user.username}</p>
+                        <p><strong>Rol:</strong> <span class="user-badge">${user.role}</span></p>
+                        ${user.email ? `<p><strong>Email:</strong> ${user.email}</p>` : ''}
+                        ${user.phone ? `<p><strong>Teléfono:</strong> ${user.phone}</p>` : ''}
+                        <p style="color: #999; font-size: 12px;">Creado: ${new Date(user.createdAt).toLocaleString('es-CO')}</p>
+                    </div>
+                    <div class="user-actions">
+                        <button class="btn-reset-pwd" onclick="resetPassword(${index})">🔑 Resetear</button>
+                        <button class="btn-delete" onclick="deleteUser(${index})">🗑️ Eliminar</button>
+                    </div>
+                `;
+                usersList.appendChild(userCard);
+            });
+
+            updateStats(users);
+        }
+
+        function updateStats(users) {
+            document.getElementById('totalUsers').textContent = users.length;
+            document.getElementById('adminUsers').textContent = users.filter(u => u.role === 'Administrador').length;
+            document.getElementById('medicUsers').textContent = users.filter(u => u.role === 'Medico').length;
+        }
+
+        function createUser(e) {
+            e.preventDefault();
+
+            const username = document.getElementById('newUsername').value;
+            const fullName = document.getElementById('newFullName').value;
+            const password = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const role = document.getElementById('userRole').value;
+            const email = document.getElementById('newEmail').value;
+            const phone = document.getElementById('userPhone').value;
+            const messageDiv = document.getElementById('createUserMessage');
+
+            messageDiv.style.display = 'none';
+
+            // Validations
+            if (password !== confirmPassword) {
+                messageDiv.className = 'error-message';
+                messageDiv.textContent = 'Las contraseñas no coinciden';
+                messageDiv.style.display = 'block';
+                return;
+            }
+
+            if (password.length < 6) {
+                messageDiv.className = 'error-message';
+                messageDiv.textContent = 'La contraseña debe tener mínimo 6 caracteres';
+                messageDiv.style.display = 'block';
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+
+            // Check if username already exists
+            if (users.some(u => u.username === username)) {
+                messageDiv.className = 'error-message';
+                messageDiv.textContent = 'Este nombre de usuario ya existe';
+                messageDiv.style.display = 'block';
+                return;
+            }
+
+            // Create new user
+            const newUser = {
+                id: Date.now().toString(),
+                username: username,
+                fullName: fullName,
+                password: btoa(password), // Simple encoding (NOT secure for production)
+                role: role,
+                email: email || '',
+                phone: phone || '',
+                createdAt: new Date().toISOString(),
+                lastLogin: null
+            };
+
+            users.push(newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+
+            messageDiv.className = 'success-message';
+            messageDiv.textContent = `✓ Usuario "${username}" creado exitosamente`;
+            messageDiv.style.display = 'block';
+
+            // Reset form
+            document.getElementById('createUserForm').reset();
+
+            // Reload users list
+            setTimeout(() => {
+                showTab('usuarios');
+                loadUsers();
+            }, 1500);
+        }
+
+        function deleteUser(index) {
+            if (!confirm('¿Está seguro de que desea eliminar este usuario?')) return;
+
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const deletedUser = users[index];
+            users.splice(index, 1);
+            localStorage.setItem('users', JSON.stringify(users));
+
+            alert(`Usuario "${deletedUser.username}" eliminado`);
+            loadUsers();
+        }
+
+        function resetPassword(index) {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const user = users[index];
+            const newPassword = prompt('Ingrese nueva contraseña (mínimo 6 caracteres):');
+
+            if (newPassword === null) return;
+
+            if (newPassword.length < 6) {
+                alert('La contraseña debe tener mínimo 6 caracteres');
+                return;
+            }
+
+            users[index].password = btoa(newPassword);
+            localStorage.setItem('users', JSON.stringify(users));
+            alert(`Contraseña de "${user.username}" ha sido reseteada a: ${newPassword}`);
+        }
+
+        function exportUsers() {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const dataStr = JSON.stringify(users, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `usuarios_ambulancias_${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importUsers() {
+            document.getElementById('importFile').click();
+        }
+
+        document.getElementById('importFile').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                try {
+                    const users = JSON.parse(event.target.result);
+                    if (!Array.isArray(users)) throw new Error('Formato inválido');
+
+                    localStorage.setItem('users', JSON.stringify(users));
+                    alert('✓ Usuarios importados correctamente');
+                    loadUsers();
+                } catch (error) {
+                    alert('Error importando archivo: ' + error.message);
+                }
+            };
+            reader.readAsText(file);
+        });
+
+        function backupDatabase() {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const backup = {
+                timestamp: new Date().toISOString(),
+                version: '1.0.0',
+                users: users,
+                totalRecords: users.length
+            };
+
+            const dataStr = JSON.stringify(backup, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `respaldo_ambulancias_${new Date().toISOString().split('T')[0]}_${new Date().getHours()}-${new Date().getMinutes()}.json`;
+            link.click();
+            URL.revokeObjectURL(url);
+
+            alert('✓ Respaldo realizado exitosamente');
+        }
+
+        function resetAllUsers() {
+            if (!confirm('¿ESTÁ COMPLETAMENTE SEGURO? Esto eliminará TODOS los usuarios.')) return;
+            if (!confirm('Esta acción es IRREVERSIBLE. ¿Desea continuar?')) return;
+
+            localStorage.removeItem('users');
+            alert('✓ Todos los usuarios han sido eliminados');
+            loadUsers();
+        }
+
+        function resetDatabase() {
+            if (!confirm('¿ESTÁ COMPLETAMENTE SEGURO? Esto eliminará TODA la base de datos.')) return;
+            if (!confirm('Esta acción es IRREVERSIBLE. ¿Desea continuar?')) return;
+
+            localStorage.removeItem('users');
+            localStorage.removeItem('savedForms');
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            alert('✓ Base de datos reiniciada');
+            window.location.href = 'index.html';
+        }
+
+        function logoutAdmin() {
+            if (confirm('¿Desea cerrar sesión?')) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = 'index.html';
+            }
+        }
+
+        function updateSystemInfo() {
+            document.getElementById('systemDate').textContent = new Date().toLocaleString('es-CO');
+            
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const forms = JSON.parse(localStorage.getItem('savedForms') || '[]');
+            const totalSize = new Blob([JSON.stringify(localStorage)]).size / 1024;
+            
+            document.getElementById('storageInfo').textContent = `${totalSize.toFixed(2)} KB`;
+        }
+    </script>
+</body>
+</html>
