@@ -1,0 +1,157 @@
+╔════════════════════════════════════════════════════════════════════════════════╗
+║                                                                                ║
+║                    CONFIGURACIÓN INICIAL - SUPABASE                           ║
+║                     Ambulancias Oriente SAS                                   ║
+║                                                                                ║
+╚════════════════════════════════════════════════════════════════════════════════╝
+
+PASOS PARA CONFIGURAR LA BASE DE DATOS EN SUPABASE:
+════════════════════════════════════════════════════════════════════════════════
+
+1. ACCEDER A SUPABASE
+   ─────────────────────
+   • Ve a: https://app.supabase.com
+   • Inicia sesión con tu cuenta
+   • Selecciona el proyecto: "amb-oriente"
+
+2. EJECUTAR SCRIPT SQL
+   ─────────────────────
+   • Ve a la sección: SQL Editor
+   • Haz clic en: "New Query" o "New SQL"
+   • Copia todo el contenido del archivo: backend/setup.sql
+   • Pégalo en el editor
+   • Haz clic en: "Run" (Ejecutar)
+   • Espera a que se complete (verás un mensaje de éxito)
+
+3. VERIFICAR TABLAS CREADAS
+   ─────────────────────────
+   • Ve a la sección: Table Editor
+   • Deberías ver 3 tablas:
+     ✓ usuarios
+     ✓ formatos
+     ✓ historia_clinica
+
+4. USUARIO ADMIN CREADO
+   ─────────────────────
+   El script crea automáticamente un usuario administrador:
+   
+   CREDENCIALES:
+   • Usuario: admin
+   • Contraseña: Admin@2024
+   • Rol: Administrador
+   • Email: admin@ambulanciasOriente.com
+   • Teléfono: +57 300 000 0000
+
+   ⚠️  IMPORTANTE:
+   • CAMBIA LA CONTRASEÑA EN PRODUCCIÓN
+   • No compartas estas credenciales
+   • Esta contraseña es temporal para setup inicial
+
+════════════════════════════════════════════════════════════════════════════════
+DESCRIPCIÓN DE TABLAS
+════════════════════════════════════════════════════════════════════════════════
+
+📊 TABLA: usuarios
+   ──────────────────
+   Almacena información de usuarios y control de acceso
+   
+   Campos principales:
+   • id: Identificador único (UUID)
+   • username: Nombre de usuario (único)
+   • password: Contraseña hasheada (bcryptjs)
+   • role: Rol del usuario
+     - Administrador: Acceso completo
+     - Medico: Acceso a historias clínicas
+     - Paramedico: Acceso limitado
+     - Conductor: Solo visualización
+   • email: Correo electrónico
+   • phone: Teléfono
+   • created_at: Fecha de creación
+   • last_login: Último acceso
+
+📋 TABLA: formatos
+   ─────────────────
+   Almacena formularios de atención prehospitalaria simples
+   
+   Campos principales:
+   • numero_documento: Documento del paciente
+   • nombre_paciente: Nombre completo
+   • motivo_consulta: Razón de la consulta
+   • institucion_destino: Lugar de referencia
+   • observaciones: Notas adicionales
+   • user_id: Referencia al usuario que lo creó
+
+📋 TABLA: historia_clinica
+   ────────────────────────
+   Almacena historias clínicas completas (Formato de Atención Prehospitalaria)
+   
+   Secciones:
+   • Datos del paciente (nombre, edad, documento, teléfono, domicilio)
+   • Información de la atención (fecha, hora, lugar, tipo, motivo)
+   • Signos vitales (frecuencia cardíaca, respiratoria, presión, temperatura, etc.)
+   • Examen físico y procedimientos realizados
+   • Medicamentos administrados
+   • Destino final e institución
+   • Personal responsable (paramédico y médico)
+   • Información de ambulancia (número, placa)
+
+════════════════════════════════════════════════════════════════════════════════
+DESPUÉS DE CONFIGURAR
+════════════════════════════════════════════════════════════════════════════════
+
+✅ PRUEBA LA CONEXIÓN:
+   1. Abre el navegador
+   2. Ve a: http://localhost:3000/api/health
+   3. Deberías ver: "Supabase conectado"
+
+✅ PRUEBA EL LOGIN:
+   1. Abre: http://localhost:8000/ (o la URL del frontend)
+   2. Ingresa:
+      • Usuario: admin
+      • Contraseña: Admin@2024
+   3. Deberías entrar al sistema
+
+✅ CREA MÁS USUARIOS:
+   1. Inicia sesión con admin
+   2. Ve al panel de administración
+   3. Crea nuevos usuarios (Médicos, Paramédicos, etc.)
+
+════════════════════════════════════════════════════════════════════════════════
+TROUBLESHOOTING
+════════════════════════════════════════════════════════════════════════════════
+
+❌ Error: "Could not find the table 'usuarios'"
+   → Las tablas no se crearon correctamente
+   → Solución: Ejecuta el script SQL nuevamente en Supabase SQL Editor
+
+❌ Error: "Usuario o contraseña incorrectos"
+   → Usuario admin no se creó
+   → Solución: Verifica que la contraseña hasheada sea correcta en la tabla
+
+❌ Error de conexión a Supabase
+   → Verifica que el .env tenga la URL y KEY correctas
+   → Reinicia el servidor backend: npm start
+
+════════════════════════════════════════════════════════════════════════════════
+ARCHIVO IMPORTANTE
+════════════════════════════════════════════════════════════════════════════════
+
+Este archivo contiene el script SQL: backend/setup.sql
+
+Si necesitas recrear la base de datos:
+1. Elimina todas las tablas en Supabase
+2. Ejecuta nuevamente el script setup.sql
+3. Se crearán todas las tablas y el usuario admin
+
+════════════════════════════════════════════════════════════════════════════════
+ENLACES ÚTILES
+════════════════════════════════════════════════════════════════════════════════
+
+• Supabase Dashboard: https://app.supabase.com
+• Proyecto: https://jkkapsbuxxabqphptsce.supabase.co
+• Documentación: https://supabase.com/docs
+• GitHub: https://github.com/Arbeygira/AMB-ORIENTE
+
+════════════════════════════════════════════════════════════════════════════════
+FECHA DE CONFIGURACIÓN: 2026-12-05
+════════════════════════════════════════════════════════════════════════════════
