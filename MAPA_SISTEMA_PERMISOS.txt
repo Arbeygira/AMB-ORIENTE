@@ -1,0 +1,389 @@
+# 🗺️ MAPA DEL SISTEMA DE PERMISOS
+
+## Arquitectura General
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                    AMBULANCIAS ORIENTE SAS                       │
+│                 Sistema de Roles y Permisos                      │
+└─────────────────────────────────────────────────────────────────┘
+
+                            ┌──────────────┐
+                            │  index_login │
+                            └──────┬───────┘
+                                   │
+                        ┌──────────┴──────────┐
+                        │                     │
+                        v                     v
+                   ┌────────┐           ┌────────────┐
+                   │ app.js │           │ permissions│
+                   │        │           │   .js      │
+                   └────────┘           └────────────┘
+                        │                     │
+        ┌───────────────┼─────────────────────┤
+        │               │                     │
+        v               v                     v
+   ┌────────┐      ┌──────────┐         ┌──────────────┐
+   │ menu   │      │   form   │         │ PermissionMg│
+   │ .html  │      │   .html  │         │   r (class) │
+   └────┬───┘      └──────────┘         └──────────────┘
+        │                                     ▲
+        ├─────────────┬──────────┬────────────┘
+        │             │          │
+        v             v          v
+   ┌────────┐  ┌──────────┐  ┌────────┐
+   │ admin  │  │dashboard │  │reporte │
+   │ .html  │  │  .html   │  │ .html  │
+   └────┬───┘  └──────────┘  └────────┘
+        │
+        └─────── Gestión de Roles y Permisos
+```
+
+## Flujo de Login
+
+```
+1. Usuario accede a index_login.html
+   │
+   ├─ Ingresa usuario y contraseña
+   │
+2. app.js procesa login
+   │
+   ├─ Intenta con backend MongoDB
+   │  └─ Si falla → usa localStorage
+   │
+3. Se guarda en localStorage:
+   ├─ token
+   ├─ user
+   └─ currentUser ← Importante para permissions.js
+   │
+4. Se redirige a menu.html
+   │
+5. PermissionManager obtiene usuario desde currentUser
+   │
+6. Sistema de permisos funciona
+```
+
+## Componentes del Sistema de Permisos
+
+### 1. ROLES (Objetos)
+```
+ROLES
+├── ADMIN: 'Administrador'
+├── MEDICO: 'Medico'
+├── PARAMEDICO: 'Paramedico'
+└── CONDUCTOR: 'Conductor'
+```
+
+### 2. PERMISSIONS (Objetos)
+```
+PERMISSIONS
+├── Usuarios
+│  ├── create_user
+│  ├── delete_user
+│  ├── change_role
+│  └── view_users
+├── Historias
+│  ├── create_history
+│  ├── view_history
+│  ├── edit_history
+│  ├── delete_history
+│  └── view_all_history
+├── Reportes
+│  ├── view_reports
+│  ├── export_reports
+│  └── view_statistics
+├── Dashboard
+│  ├── access_dashboard
+│  ├── access_admin
+│  └── access_menu
+├── Formularios
+│  ├── create_form
+│  └── fill_form
+└── Seguridad
+   ├── backup_data
+   ├── restore_data
+   └── view_audit
+```
+
+### 3. ROLE_PERMISSIONS (Matriz)
+```
+ROLE_PERMISSIONS
+├── Administrador → [20+ permisos]
+├── Medico → [15+ permisos]
+├── Paramedico → [8+ permisos]
+└── Conductor → [4+ permisos]
+```
+
+### 4. PermissionManager (Clase)
+```
+PermissionManager
+├── getCurrentUser()
+├── hasPermission(permission)
+├── hasRole(role)
+├── hasAnyRole(roles)
+├── isAdmin()
+├── canEditHistory(id)
+├── getHistoryAccessLevel()
+├── checkPageAccess(role)
+├── checkPermissionOrAlert(permission)
+├── updateUIByPermissions()
+└── [15+ más métodos]
+```
+
+## Validación de Permisos - Flujo
+
+```
+Usuario intenta una acción
+        │
+        v
+¿El usuario tiene permiso?
+        │
+        ├─ SÍ → Permitir acción
+        │       │
+        │       ├─ Registrar en auditoría
+        │       └─ Ejecutar función
+        │
+        └─ NO → Denegar acceso
+                │
+                └─ Mostrar mensaje "No tiene permiso"
+                   └─ Registrar intento en auditoría
+```
+
+## Admin Panel - Gestión de Roles
+
+```
+Panel Admin
+│
+├─ 👥 Usuarios
+│  ├─ Lista de usuarios
+│  ├─ 🔄 Cambiar Rol (nuevo)
+│  ├─ 🔑 Resetear Contraseña
+│  └─ 🗑️ Eliminar Usuario
+│
+├─ 🔐 Roles y Permisos (nuevo)
+│  ├─ Tabla de permisos
+│  ├─ Descripciones de roles
+│  └─ Notas de seguridad
+│
+├─ 📋 Historias Clínicas
+│  └─ Búsqueda y visualización
+│
+├─ ➕ Crear Usuario
+│  ├─ Nombre de usuario
+│  ├─ Nombre completo
+│  ├─ Contraseña
+│  ├─ Rol (nuevo selector mejorado)
+│  └─ Email y teléfono
+│
+└─ 🔒 Seguridad
+   ├─ Estado del sistema
+   ├─ Respaldo de datos
+   └─ Importar/Exportar usuarios
+```
+
+## Auditoría - Registro de Cambios
+
+```
+auditLog (localStorage)
+├─ [0] {
+│   timestamp: "2024-01-15T10:30:00Z",
+│   action: "CREATE_USER",
+│   newUser: "juan.lopez",
+│   role: "Paramedico",
+│   admin: "admin.user"
+│ }
+├─ [1] {
+│   timestamp: "2024-01-15T10:35:00Z",
+│   action: "CHANGE_ROLE",
+│   targetUser: "juan.lopez",
+│   oldRole: "Paramedico",
+│   newRole: "Medico",
+│   admin: "admin.user"
+│ }
+└─ [2] ...
+```
+
+## Integración en Páginas
+
+### admin.html
+```
+✅ Integrado
+├─ Incluye permissions.js
+├─ Usa PermissionManager.checkPageAccess()
+├─ Valida permisos en createUser()
+├─ Valida permisos en deleteUser()
+├─ Valida permisos en changeUserRole()
+└─ Nueva pestaña de Roles y Permisos
+```
+
+### app.js
+```
+✅ Integrado
+├─ Guarda currentUser en localStorage
+├─ Funciona con backend MongoDB
+└─ Funciona con localStorage local
+```
+
+### menu.html
+```
+✅ Integrado
+├─ Incluye permissions.js
+├─ Usa PermissionManager
+└─ Muestra/oculta elementos según rol
+```
+
+### form.html, historia_clinica.html, dashboard.html, reporte.html
+```
+✅ Integrado
+└─ Incluyen permissions.js para futuras validaciones
+```
+
+## Flujo de Cambio de Rol
+
+```
+Admin hace clic en "🔄 Cambiar Rol"
+        │
+        v
+changeUserRole() es llamada
+        │
+        ├─ Verificar: ¿Tiene permiso CHANGE_ROLE?
+        │   └─ Si NO → Mostrar error y retornar
+        │
+        v
+        ├─ Mostrar prompt con roles disponibles
+        │
+        v
+Admin selecciona nuevo rol
+        │
+        v
+        ├─ Validar que sea diferente al actual
+        │   └─ Si es igual → Mostrar mensaje
+        │
+        v
+Actualizar usuario en localStorage
+        │
+        v
+Registrar en auditLog
+        │
+        v
+Mostrar confirmación
+        │
+        v
+Recargar lista de usuarios
+```
+
+## Validación de Acceso a Página
+
+```
+Usuario accede a admin.html
+        │
+        v
+checkAdminAccess() es llamada
+        │
+        ├─ Obtener usuario de currentUser
+        │
+        ├─ ¿Usuario existe?
+        │   └─ NO → Redirigir a login
+        │
+        v
+        ├─ ¿Tiene permiso ACCESS_ADMIN?
+        │   └─ NO → Redirigir a menu.html
+        │
+        v
+✅ Acceso permitido → Cargar página
+```
+
+## localStorage - Estructura de Datos
+
+```
+localStorage
+├─ token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+├─ user: JSON {username, fullName, role, ...}
+├─ currentUser: JSON {username, fullName, role, ...}
+│
+├─ users: JSON [
+│   {
+│     id: "1234567890",
+│     username: "admin",
+│     fullName: "Administrador Principal",
+│     password: "encoded_password",
+│     role: "Administrador",
+│     email: "admin@ambulancias.com",
+│     phone: "310 354 2568",
+│     createdAt: "2024-01-01T10:00:00Z",
+│     lastLogin: "2024-01-15T14:30:00Z"
+│   },
+│   ...
+│ ]
+│
+└─ auditLog: JSON [
+    {
+      timestamp: "2024-01-15T10:30:00Z",
+      action: "CREATE_USER|CHANGE_ROLE|DELETE_USER",
+      ...
+    },
+    ...
+  ]
+```
+
+## Matriz de Permisos - Vista Rápida
+
+```
+              │ Admin │ Médico│Param │ Cond
+──────────────┼───────┼───────┼──────┼─────
+Crear usuarios│  ✅   │  ❌   │ ❌   │ ❌
+Eliminar users│  ✅   │  ❌   │ ❌   │ ❌
+Cambiar roles │  ✅   │  ❌   │ ❌   │ ❌
+Crear historia│  ✅   │  ✅   │ ✅   │ ❌
+Ver historias │  ✅   │  ✅   │ P.   │ B.
+Editar historia│ ✅   │  ✅   │ P.   │ ❌
+Eliminar hist.│  ✅   │  ❌   │ ❌   │ ❌
+Ver reportes  │  ✅   │  ✅   │ ❌   │ ❌
+Access Admin  │  ✅   │  ❌   │ ❌   │ ❌
+Access Menu   │  ✅   │  ✅   │ ✅   │ ✅
+
+P. = Propias
+B. = Básicas
+```
+
+## Verificación del Sistema
+
+```
+verificacion_permisos.html
+│
+├─ Test 1: ¿permissions.js está cargado?
+├─ Test 2: ¿Hay usuario en sesión?
+├─ Test 3: ¿Permisos asignados correctamente?
+├─ Test 4: ¿Matriz de roles es válida?
+└─ Test 5: ¿localStorage funciona?
+
+Resultado: ✅ PASS o ❌ FAIL para cada test
+```
+
+## Próximos Pasos - Hoja de Ruta
+
+```
+Fase 1: ✅ Implementación (Completado)
+├─ ✅ permissions.js
+├─ ✅ Admin panel con gestión de roles
+├─ ✅ Auditoría automática
+└─ ✅ Documentación
+
+Fase 2: Backend (Para producción)
+├─ [ ] Validación de permisos en servidor
+├─ [ ] JWT authentication
+├─ [ ] Encriptación de contraseñas
+└─ [ ] Logs de auditoría en BD
+
+Fase 3: Seguridad avanzada
+├─ [ ] 2FA (Two-Factor Auth)
+├─ [ ] Rate limiting
+├─ [ ] Session management
+└─ [ ] HTTPS obligatorio
+```
+
+---
+
+Este mapa visual muestra la estructura completa del sistema de permisos
+e cómo todos los componentes trabajan juntos.
+

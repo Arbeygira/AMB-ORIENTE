@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel de Administración - Ambulancias Oriente</title>
     <link rel="stylesheet" href="style.css">
+    <script src="permissions.js"></script>
     <style>
         .admin-container {
             max-width: 900px;
@@ -148,6 +149,22 @@
 
         .btn-reset-pwd:hover {
             background-color: #e0a800;
+        }
+
+        .btn-change-role {
+            background-color: #17a2b8;
+            color: var(--white);
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 13px;
+            transition: background-color 0.3s;
+        }
+
+        .btn-change-role:hover {
+            background-color: #138496;
         }
 
         .info-box {
@@ -402,6 +419,131 @@
                 font-size: 10px;
             }
         }
+
+        /* Styles for Roles and Permissions Tab */
+        .role-card {
+            background: var(--light-gray);
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .role-card h3 {
+            margin-top: 0;
+            color: var(--primary-color);
+            font-size: 18px;
+        }
+
+        .role-card ul {
+            list-style: none;
+            padding: 0;
+            margin: 10px 0;
+        }
+
+        .role-card li {
+            padding: 5px 0;
+            font-size: 14px;
+        }
+
+        .role-card li:before {
+            content: "✓ ";
+            color: #28a745;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .role-card li.restricted:before {
+            content: "✗ ";
+            color: #c82333;
+        }
+
+        .permission-matrix {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .permission-matrix th,
+        .permission-matrix td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .permission-matrix th {
+            background: var(--primary-color);
+            color: var(--white);
+            font-weight: 600;
+        }
+
+        .permission-matrix tr:hover {
+            background: var(--light-gray);
+        }
+
+        .permission-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .permission-badge.allowed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .permission-badge.denied {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .role-manager {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .role-manager h3 {
+            margin-top: 0;
+            color: var(--primary-color);
+        }
+
+        .role-select-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .role-select-group select {
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .role-card {
+                margin-bottom: 10px;
+                padding: 15px;
+            }
+
+            .permission-matrix {
+                font-size: 12px;
+            }
+
+            .permission-matrix th,
+            .permission-matrix td {
+                padding: 8px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -423,6 +565,7 @@
             <!-- Tabs -->
             <div class="tab-buttons">
                 <button class="tab-btn active" onclick="showTab('usuarios')">👥 Usuarios</button>
+                <button class="tab-btn" onclick="showTab('roles')">🔐 Roles y Permisos</button>
                 <button class="tab-btn" onclick="showTab('historias')">📋 Historias Clínicas</button>
                 <button class="tab-btn" onclick="showTab('crear')">➕ Crear Usuario</button>
                 <button class="tab-btn" onclick="showTab('seguridad')">🔒 Seguridad</button>
@@ -448,6 +591,187 @@
                 </div>
 
                 <div id="usersList" class="users-list"></div>
+            </div>
+
+            <!-- Tab: Roles y Permisos -->
+            <div id="roles" class="tab-content">
+                <h2>Gestión de Roles y Permisos</h2>
+                
+                <div class="info-box">
+                    <h3>🔐 Control de Acceso Basado en Roles</h3>
+                    <p>El sistema implementa RBAC (Role-Based Access Control) para proteger los datos y funcionalidades según el rol del usuario.</p>
+                </div>
+
+                <!-- Matriz de Permisos -->
+                <div style="margin: 25px 0;">
+                    <h3 style="color: var(--primary-color); margin-bottom: 15px;">📋 Matriz de Permisos por Rol</h3>
+                    <div style="overflow-x: auto;">
+                        <table class="permission-matrix">
+                            <thead>
+                                <tr>
+                                    <th>Funcionalidad</th>
+                                    <th>👨‍💼 Admin</th>
+                                    <th>👨‍⚕️ Médico</th>
+                                    <th>🏥 Paramédico</th>
+                                    <th>🚑 Conductor</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Crear Usuarios</strong></td>
+                                    <td><span class="permission-badge allowed">✓ Sí</span></td>
+                                    <td><span class="permission-badge denied">✗ No</span></td>
+                                    <td><span class="permission-badge denied">✗ No</span></td>
+                                    <td><span class="permission-badge denied">✗ No</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Eliminar Usuarios</strong></td>
+                                    <td><span class="permission-badge allowed">✓ Sí</span></td>
+                                    <td><span class="permission-badge denied">✗ No</span></td>
+                                    <td><span class="permission-badge denied">✗ No</span></td>
+                                    <td><span class="permission-badge denied">✗ No</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Crear Historias Clínicas</strong></td>
+                                    <td><span class="permission-badge allowed">✓ Sí</span></td>
+                                    <td><span class="permission-badge allowed">✓ Sí</span></td>
+                                    <td><span class="permission-badge allowed">✓ Sí</span></td>
+                                    <td><span class="permission-badge denied">✗ No</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Ver Historias Clínicas</strong></td>
+                                    <td><span class="permission-badge allowed">✓ Todas</span></td>
+                                    <td><span class="permission-badge allowed">✓ Todas</span></td>
+                                    <td><span class="permission-badge allowed">✓ Propias</span></td>
+                                    <td><span class="permission-badge allowed">✓ Básicas</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Editar Historias Clínicas</strong></td>
+                                    <td><span class="permission-badge allowed">✓ Sí</span></td>
+                                    <td><span class="permission-badge allowed">✓ Sí</span></td>
+                                    <td><span class="permission-badge allowed">✓ Propias</span></td>
+                                    <td><span class="permission-badge denied">✗ No</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Eliminar Historias</strong></td>
+                                    <td><span class="permission-badge allowed">✓ Sí</span></td>
+                                    <td><span class="permission-badge denied">✗ No</span></td>
+                                    <td><span class="permission-badge denied">✗ No</span></td>
+                                    <td><span class="permission-badge denied">✗ No</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Ver Reportes y Estadísticas</strong></td>
+                                    <td><span class="permission-badge allowed">✓ Sí</span></td>
+                                    <td><span class="permission-badge allowed">✓ Sí</span></td>
+                                    <td><span class="permission-badge denied">✗ No</span></td>
+                                    <td><span class="permission-badge denied">✗ No</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Acceso Panel Admin</strong></td>
+                                    <td><span class="permission-badge allowed">✓ Sí</span></td>
+                                    <td><span class="permission-badge denied">✗ No</span></td>
+                                    <td><span class="permission-badge denied">✗ No</span></td>
+                                    <td><span class="permission-badge denied">✗ No</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Cambiar Roles de Usuarios</strong></td>
+                                    <td><span class="permission-badge allowed">✓ Sí</span></td>
+                                    <td><span class="permission-badge denied">✗ No</span></td>
+                                    <td><span class="permission-badge denied">✗ No</span></td>
+                                    <td><span class="permission-badge denied">✗ No</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Respaldar/Restaurar Datos</strong></td>
+                                    <td><span class="permission-badge allowed">✓ Sí</span></td>
+                                    <td><span class="permission-badge denied">✗ No</span></td>
+                                    <td><span class="permission-badge denied">✗ No</span></td>
+                                    <td><span class="permission-badge denied">✗ No</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Ver Registros de Auditoría</strong></td>
+                                    <td><span class="permission-badge allowed">✓ Sí</span></td>
+                                    <td><span class="permission-badge denied">✗ No</span></td>
+                                    <td><span class="permission-badge denied">✗ No</span></td>
+                                    <td><span class="permission-badge denied">✗ No</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Descripción Detallada de Roles -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin: 25px 0;">
+                    <!-- Administrador -->
+                    <div class="role-card" style="border-left-color: #c82333;">
+                        <h3>👨‍💼 Administrador</h3>
+                        <p style="color: #666; font-size: 13px; margin: 10px 0;">Acceso completo a todas las funcionalidades del sistema</p>
+                        <ul style="list-style: none; padding: 0; margin: 0;">
+                            <li>✅ Crear y eliminar usuarios</li>
+                            <li>✅ Cambiar roles de usuarios</li>
+                            <li>✅ Ver todas las historias clínicas</li>
+                            <li>✅ Generar reportes avanzados</li>
+                            <li>✅ Respaldar y restaurar datos</li>
+                            <li>✅ Ver auditoría completa</li>
+                            <li>✅ Configurar seguridad</li>
+                        </ul>
+                    </div>
+
+                    <!-- Médico -->
+                    <div class="role-card" style="border-left-color: var(--secondary-color);">
+                        <h3>👨‍⚕️ Médico</h3>
+                        <p style="color: #666; font-size: 13px; margin: 10px 0;">Acceso a historias clínicas y reportes médicos</p>
+                        <ul style="list-style: none; padding: 0; margin: 0;">
+                            <li>✅ Ver todas las historias clínicas</li>
+                            <li>✅ Crear historias clínicas</li>
+                            <li>✅ Editar historias clínicas</li>
+                            <li>✅ Generar reportes médicos</li>
+                            <li>✅ Buscar pacientes</li>
+                            <li style="list-style: none; padding: 5px 0; color: #999;"><span style="color: #c82333;">✗</span> No puede eliminar historias</li>
+                            <li style="list-style: none; padding: 5px 0; color: #999;"><span style="color: #c82333;">✗</span> No tiene acceso admin</li>
+                        </ul>
+                    </div>
+
+                    <!-- Paramédico -->
+                    <div class="role-card" style="border-left-color: #ffc107;">
+                        <h3>🏥 Paramédico</h3>
+                        <p style="color: #666; font-size: 13px; margin: 10px 0;">Acceso para crear formularios de atención</p>
+                        <ul style="list-style: none; padding: 0; margin: 0;">
+                            <li>✅ Crear historias clínicas</li>
+                            <li>✅ Ver sus propias historias</li>
+                            <li>✅ Registrar atenciones prehospitalarias</li>
+                            <li>✅ Buscar pacientes</li>
+                            <li style="list-style: none; padding: 5px 0; color: #999;"><span style="color: #c82333;">✗</span> No puede ver otras historias</li>
+                            <li style="list-style: none; padding: 5px 0; color: #999;"><span style="color: #c82333;">✗</span> No puede generar reportes</li>
+                            <li style="list-style: none; padding: 5px 0; color: #999;"><span style="color: #c82333;">✗</span> No tiene acceso admin</li>
+                        </ul>
+                    </div>
+
+                    <!-- Conductor -->
+                    <div class="role-card" style="border-left-color: #28a745;">
+                        <h3>🚑 Conductor</h3>
+                        <p style="color: #666; font-size: 13px; margin: 10px 0;">Acceso limitado para información de pacientes</p>
+                        <ul style="list-style: none; padding: 0; margin: 0;">
+                            <li>✅ Ver información básica de pacientes</li>
+                            <li>✅ Registrar salidas y destinos</li>
+                            <li>✅ Ver información de contacto</li>
+                            <li style="list-style: none; padding: 5px 0; color: #999;"><span style="color: #c82333;">✗</span> No puede crear historias</li>
+                            <li style="list-style: none; padding: 5px 0; color: #999;"><span style="color: #c82333;">✗</span> No puede ver diagnósticos</li>
+                            <li style="list-style: none; padding: 5px 0; color: #999;"><span style="color: #c82333;">✗</span> No puede generar reportes</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div style="margin-top: 25px; padding: 15px; background: #e3f2fd; border-radius: 8px; border-left: 4px solid var(--secondary-color);">
+                    <h3 style="margin-top: 0;">📝 Notas de Seguridad</h3>
+                    <ul style="margin: 10px 0; padding-left: 20px;">
+                        <li>Cada usuario tiene un rol específico con permisos limitados</li>
+                        <li>Los administradores pueden cambiar el rol de cualquier usuario</li>
+                        <li>Las contraseñas se almacenan encriptadas (bcryptjs)</li>
+                        <li>Todos los cambios se registran en el sistema</li>
+                        <li>Los usuarios solo pueden ver sus propias historias clínicas (excepto admin y médicos)</li>
+                        <li>Los permisos se verifican en cada petición al servidor</li>
+                    </ul>
+                </div>
             </div>
 
             <!-- Tab: Historias Clínicas -->
@@ -511,18 +835,30 @@
 
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="userRole">Rol/Cargo</label>
+                            <label for="userRole">Rol/Cargo <span style="color: #c82333;">*</span></label>
                             <select id="userRole" required>
                                 <option value="">Seleccionar rol</option>
-                                <option value="Paramedico">Paramédico</option>
-                                <option value="Medico">Médico</option>
-                                <option value="Conductor">Conductor</option>
-                                <option value="Administrador">Administrador</option>
+                                <option value="Administrador">👨‍💼 Administrador - Acceso Total</option>
+                                <option value="Medico">👨‍⚕️ Médico - Acceso a Historias</option>
+                                <option value="Paramedico">🏥 Paramédico - Crear Formularios</option>
+                                <option value="Conductor">🚑 Conductor - Acceso Limitado</option>
                             </select>
                         </div>
                         <div class="form-group">
                             <label for="userEmail">Correo (Opcional)</label>
                             <input type="email" id="userEmail" placeholder="correo@ejemplo.com">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group full-width" style="font-size: 12px; color: #666; background: #f8f9fa; padding: 10px; border-radius: 4px;">
+                            <strong>ℹ️ Información de Roles:</strong>
+                            <ul style="margin: 8px 0 0 0; padding-left: 20px;">
+                                <li><strong>Administrador:</strong> Acceso completo al sistema, gestión de usuarios y reportes</li>
+                                <li><strong>Médico:</strong> Acceso a historias clínicas, puede crear y editar formularios</li>
+                                <li><strong>Paramédico:</strong> Puede crear formularios y registrar atenciones</li>
+                                <li><strong>Conductor:</strong> Acceso limitado a información de pacientes y registros</li>
+                            </ul>
                         </div>
                     </div>
 
@@ -583,20 +919,29 @@
     <input type="file" id="importFile" accept=".json" style="display:none;">
 
     <script>
-        // Check if user is admin
+        // Check if user is admin using PermissionManager
         function checkAdminAccess() {
-            const token = localStorage.getItem('token');
-            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            const user = PermissionManager.getCurrentUser();
             
-            if (!token || user.role !== 'Administrador') {
-                alert('Acceso denegado. Solo administradores pueden acceder.');
-                window.location.href = 'index.html';
+            if (!user) {
+                alert('⛔ Sesión expirada. Por favor inicie sesión nuevamente.');
+                window.location.href = 'index_login.html';
+                return false;
             }
+
+            if (!PermissionManager.hasPermission(PERMISSIONS.ACCESS_ADMIN)) {
+                alert(`⛔ Acceso denegado. Solo ${PermissionManager.getRoleDisplayName(ROLES.ADMIN)} pueden acceder.`);
+                window.location.href = 'menu.html';
+                return false;
+            }
+
+            return true;
         }
 
         // Initialize admin panel
         document.addEventListener('DOMContentLoaded', function() {
-            checkAdminAccess();
+            if (!checkAdminAccess()) return;
+            
             loadUsers();
             updateSystemInfo();
             
@@ -642,6 +987,7 @@
                         <p style="color: #999; font-size: 12px;">Creado: ${new Date(user.createdAt).toLocaleString('es-CO')}</p>
                     </div>
                     <div class="user-actions">
+                        <button class="btn-change-role" onclick="changeUserRole(${index}, '${user.username}')">🔄 Cambiar Rol</button>
                         <button class="btn-reset-pwd" onclick="resetPassword(${index})">🔑 Resetear</button>
                         <button class="btn-delete" onclick="deleteUser(${index})">🗑️ Eliminar</button>
                     </div>
@@ -660,6 +1006,15 @@
 
         function createUser(e) {
             e.preventDefault();
+
+            // Verificar permiso
+            if (!PermissionManager.hasPermission(PERMISSIONS.CREATE_USER)) {
+                const messageDiv = document.getElementById('createUserMessage');
+                messageDiv.className = 'error-message';
+                messageDiv.textContent = '⛔ No tiene permiso para crear usuarios';
+                messageDiv.style.display = 'block';
+                return;
+            }
 
             const username = document.getElementById('newUsername').value;
             const fullName = document.getElementById('newFullName').value;
@@ -713,8 +1068,19 @@
             users.push(newUser);
             localStorage.setItem('users', JSON.stringify(users));
 
+            // Log the creation (for audit)
+            const auditLog = JSON.parse(localStorage.getItem('auditLog') || '[]');
+            auditLog.push({
+                timestamp: new Date().toISOString(),
+                action: 'CREATE_USER',
+                newUser: username,
+                role: role,
+                admin: PermissionManager.getCurrentUser().username
+            });
+            localStorage.setItem('auditLog', JSON.stringify(auditLog));
+
             messageDiv.className = 'success-message';
-            messageDiv.textContent = `✓ Usuario "${username}" creado exitosamente`;
+            messageDiv.textContent = `✓ Usuario "${username}" creado exitosamente con rol de ${role}`;
             messageDiv.style.display = 'block';
 
             // Reset form
@@ -728,6 +1094,11 @@
         }
 
         function deleteUser(index) {
+            if (!PermissionManager.hasPermission(PERMISSIONS.DELETE_USER)) {
+                alert('⛔ No tiene permiso para eliminar usuarios');
+                return;
+            }
+
             if (!confirm('¿Está seguro de que desea eliminar este usuario?')) return;
 
             const users = JSON.parse(localStorage.getItem('users') || '[]');
@@ -736,6 +1107,53 @@
             localStorage.setItem('users', JSON.stringify(users));
 
             alert(`Usuario "${deletedUser.username}" eliminado`);
+            loadUsers();
+        }
+
+        function changeUserRole(index, username) {
+            if (!PermissionManager.hasPermission(PERMISSIONS.CHANGE_ROLE)) {
+                alert('⛔ No tiene permiso para cambiar roles de usuarios');
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const user = users[index];
+            const currentRole = user.role;
+
+            const roleOptions = ['Administrador', 'Medico', 'Paramedico', 'Conductor'];
+            const selectedRole = prompt(
+                `Cambiar rol de "${username}"\n\nRol actual: ${currentRole}\n\nSeleccione nuevo rol:\n${roleOptions.map(r => `- ${r}`).join('\n')}`,
+                currentRole
+            );
+
+            if (selectedRole === null) return;
+
+            if (!roleOptions.includes(selectedRole)) {
+                alert('❌ Rol inválido');
+                return;
+            }
+
+            if (selectedRole === currentRole) {
+                alert('El nuevo rol es igual al actual');
+                return;
+            }
+
+            users[index].role = selectedRole;
+            localStorage.setItem('users', JSON.stringify(users));
+
+            // Log the change (for audit)
+            const auditLog = JSON.parse(localStorage.getItem('auditLog') || '[]');
+            auditLog.push({
+                timestamp: new Date().toISOString(),
+                action: 'CHANGE_ROLE',
+                targetUser: username,
+                oldRole: currentRole,
+                newRole: selectedRole,
+                admin: PermissionManager.getCurrentUser().username
+            });
+            localStorage.setItem('auditLog', JSON.stringify(auditLog));
+
+            alert(`✓ Rol de "${username}" cambiado de ${currentRole} a ${selectedRole}`);
             loadUsers();
         }
 

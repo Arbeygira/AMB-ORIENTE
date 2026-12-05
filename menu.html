@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Menú Principal - Ambulancias Oriente</title>
     <link rel="stylesheet" href="style.css">
+    <script src="permissions.js"></script>
     <style>
         .menu-container {
             max-width: 900px;
@@ -351,15 +352,24 @@
         document.getElementById('userFullName').textContent = user.fullName || user.username || 'Usuario';
         document.getElementById('userRole').textContent = user.role || 'Sin Rol';
 
-        // Mostrar panel de administración solo si el usuario es administrador
-        if (user.role === 'Administrador') {
+        // Usar PermissionManager para mostrar elementos según permisos
+        PermissionManager.updateUIByPermissions();
+
+        // Mostrar panel de administración solo si tiene permiso
+        if (PermissionManager.hasPermission(PERMISSIONS.ACCESS_ADMIN)) {
             document.getElementById('adminCard').style.display = 'block';
+        }
+
+        // Mostrar dashboard solo si tiene permiso
+        if (PermissionManager.hasPermission(PERMISSIONS.ACCESS_DASHBOARD)) {
+            // El dashboard está visible por defecto
         }
 
         function logout() {
             if (confirm('¿Está seguro de que desea cerrar sesión?')) {
                 localStorage.removeItem('token');
                 localStorage.removeItem('user');
+                localStorage.removeItem('currentUser');
                 window.location.href = 'index_login.html';
             }
         }

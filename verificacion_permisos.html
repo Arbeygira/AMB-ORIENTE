@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificación del Sistema de Permisos</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="permissions.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .test-container {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #17a2b8;
+        }
+
+        .test-pass {
+            border-left-color: #28a745;
+            color: #155724;
+            background: #d4edda;
+        }
+
+        .test-fail {
+            border-left-color: #c82333;
+            color: #721c24;
+            background: #f8d7da;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+
+        .test-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .test-result {
+            font-family: monospace;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+
+        button {
+            background: #17a2b8;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: #138496;
+        }
+
+        .button-group {
+            text-align: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔐 Verificación del Sistema de Permisos</h1>
+
+    <div class="test-container">
+        <div class="test-title">📋 1. Verificar que permissions.js está cargado</div>
+        <div class="test-result" id="test1">Verificando...</div>
+    </div>
+
+    <div class="test-container">
+        <div class="test-title">👤 2. Información del Usuario Actual</div>
+        <div class="test-result" id="test2">Verificando...</div>
+    </div>
+
+    <div class="test-container">
+        <div class="test-title">🔑 3. Permisos del Usuario</div>
+        <div class="test-result" id="test3">Verificando...</div>
+    </div>
+
+    <div class="test-container">
+        <div class="test-title">📊 4. Matriz de Roles</div>
+        <div class="test-result" id="test4">Verificando...</div>
+    </div>
+
+    <div class="test-container">
+        <div class="test-title">💾 5. LocalStorage Status</div>
+        <div class="test-result" id="test5">Verificando...</div>
+    </div>
+
+    <div class="button-group">
+        <button onclick="runAllTests()">🔄 Ejecutar Pruebas</button>
+        <button onclick="clearData()">🗑️ Limpiar Datos</button>
+        <button onclick="goBack()">← Volver</button>
+    </div>
+
+    <script>
+        function runAllTests() {
+            test1_CheckPermissionJS();
+            test2_CheckCurrentUser();
+            test3_CheckPermissions();
+            test4_CheckRoleMatrix();
+            test5_CheckLocalStorage();
+        }
+
+        function test1_CheckPermissionJS() {
+            const test = document.getElementById('test1');
+            if (typeof PermissionManager !== 'undefined' && typeof PERMISSIONS !== 'undefined') {
+                test.className = 'test-result test-pass';
+                test.innerHTML = `✅ <strong>PASS:</strong> permissions.js cargado correctamente<br>
+                    PermissionManager: ${typeof PermissionManager}<br>
+                    PERMISSIONS: ${Object.keys(PERMISSIONS).length} permisos definidos<br>
+                    ROLES: ${Object.keys(ROLES).length} roles definidos`;
+            } else {
+                test.className = 'test-result test-fail';
+                test.innerHTML = `❌ <strong>FAIL:</strong> permissions.js no está cargado<br>
+                    Asegurar que &lt;script src="permissions.js"&gt; está en el HTML`;
+            }
+        }
+
+        function test2_CheckCurrentUser() {
+            const test = document.getElementById('test2');
+            const user = PermissionManager.getCurrentUser();
+            
+            if (user && user.username) {
+                test.className = 'test-result test-pass';
+                test.innerHTML = `✅ <strong>PASS:</strong> Usuario encontrado<br>
+                    <strong>Usuario:</strong> ${user.username}<br>
+                    <strong>Nombre:</strong> ${user.fullName || 'N/A'}<br>
+                    <strong>Rol:</strong> ${user.role || 'Sin rol'}<br>
+                    <strong>ID:</strong> ${user.id || 'N/A'}`;
+            } else {
+                test.className = 'test-result test-fail';
+                test.innerHTML = `⚠️ <strong>INFO:</strong> No hay usuario en sesión<br>
+                    Por favor <a href="index_login.html">inicie sesión</a>`;
+            }
+        }
+
+        function test3_CheckPermissions() {
+            const test = document.getElementById('test3');
+            const user = PermissionManager.getCurrentUser();
+            
+            if (!user) {
+                test.className = 'test-result test-fail';
+                test.innerHTML = `❌ No hay usuario en sesión`;
+                return;
+            }
+
+            const userPerms = ROLE_PERMISSIONS[user.role] || [];
+            test.className = 'test-result test-pass';
+            test.innerHTML = `✅ <strong>Permisos de ${user.role}:</strong><br>
+                Total: ${userPerms.length} permisos<br>
+                <strong>Ejemplos:</strong><br>
+                • CREATE_USER: ${PermissionManager.hasPermission(PERMISSIONS.CREATE_USER) ? '✅' : '❌'}<br>
+                • VIEW_HISTORY: ${PermissionManager.hasPermission(PERMISSIONS.VIEW_HISTORY) ? '✅' : '❌'}<br>
+                • DELETE_USER: ${PermissionManager.hasPermission(PERMISSIONS.DELETE_USER) ? '✅' : '❌'}<br>
+                • ACCESS_ADMIN: ${PermissionManager.hasPermission(PERMISSIONS.ACCESS_ADMIN) ? '✅' : '❌'}`;
+        }
+
+        function test4_CheckRoleMatrix() {
+            const test = document.getElementById('test4');
+            let html = `✅ <strong>Roles Disponibles:</strong><br>`;
+            
+            for (const [roleKey, roleName] of Object.entries(ROLES)) {
+                const perms = ROLE_PERMISSIONS[roleName] || [];
+                html += `• ${PermissionManager.getRoleEmoji(roleName)} ${roleName}: ${perms.length} permisos<br>`;
+            }
+            
+            test.className = 'test-result test-pass';
+            test.innerHTML = html;
+        }
+
+        function test5_CheckLocalStorage() {
+            const test = document.getElementById('test5');
+            const user = localStorage.getItem('currentUser');
+            const users = localStorage.getItem('users');
+            const auditLog = localStorage.getItem('auditLog');
+            
+            let html = `✅ <strong>Almacenamiento Local:</strong><br>`;
+            html += `• currentUser: ${user ? '✅ Guardado' : '❌ No encontrado'}<br>`;
+            html += `• users: ${users ? `✅ ${JSON.parse(users).length} usuarios` : '❌ No encontrado'}<br>`;
+            html += `• auditLog: ${auditLog ? `✅ ${JSON.parse(auditLog).length} registros` : '❌ Vacío'}`;
+            
+            test.className = 'test-result test-pass';
+            test.innerHTML = html;
+        }
+
+        function clearData() {
+            if (confirm('⚠️ ¿Está seguro? Esto eliminará todos los datos de la sesión.')) {
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('user');
+                localStorage.removeItem('token');
+                alert('✓ Datos de sesión eliminados');
+                window.location.href = 'index_login.html';
+            }
+        }
+
+        function goBack() {
+            window.location.href = 'menu.html';
+        }
+
+        // Ejecutar pruebas al cargar
+        document.addEventListener('DOMContentLoaded', runAllTests);
+    </script>
+</body>
+</html>

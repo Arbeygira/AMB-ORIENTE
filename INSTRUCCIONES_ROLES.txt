@@ -1,0 +1,270 @@
+# 👥 Sistema de Roles y Permisos - Instrucciones Paso a Paso
+
+## 1️⃣ CREAR USUARIO CON ROL
+
+### Pasos:
+1. Abrir `index_login.html`
+2. Iniciar sesión con usuario Administrador
+3. Ir a **Panel de Administración**
+4. Hacer clic en la pestaña **"➕ Crear Usuario"**
+5. Llenar información:
+   - **Nombre de Usuario**: ej. "juan.lopez"
+   - **Nombre Completo**: ej. "Juan López García"
+   - **Contraseña**: mínimo 6 caracteres
+   - **Confirmar Contraseña**: repetir la contraseña
+   - **Rol/Cargo**: Seleccionar del dropdown:
+     - 👨‍💼 **Administrador** - Acceso Total
+     - 👨‍⚕️ **Médico** - Acceso a Historias
+     - 🏥 **Paramédico** - Crear Formularios
+     - 🚑 **Conductor** - Acceso Limitado
+   - **Correo** (Opcional)
+   - **Teléfono** (Opcional)
+6. Hacer clic en "Crear Usuario"
+7. Se mostrará confirmación de éxito
+
+---
+
+## 2️⃣ CAMBIAR ROL DE USUARIO EXISTENTE
+
+### Pasos:
+1. Abrir `index_login.html`
+2. Iniciar sesión con usuario Administrador
+3. Ir a **Panel de Administración**
+4. Hacer clic en la pestaña **"👥 Usuarios"**
+5. Buscar el usuario en la lista
+6. Hacer clic en el botón azul **"🔄 Cambiar Rol"**
+7. Seleccionar nuevo rol de las opciones
+8. Confirmar el cambio
+9. El cambio se registra automáticamente en auditoría
+
+---
+
+## 3️⃣ VER MATRIZ DE PERMISOS
+
+### Pasos:
+1. Abrir `index_login.html`
+2. Iniciar sesión con usuario Administrador
+3. Ir a **Panel de Administración**
+4. Hacer clic en la pestaña **"🔐 Roles y Permisos"**
+5. Ver:
+   - **Tabla de Permisos**: Muestra qué puede hacer cada rol
+   - **Descripciones Detalladas**: Información de cada rol
+   - **Notas de Seguridad**: Recomendaciones
+
+---
+
+## 4️⃣ VER INFORMACIÓN DEL USUARIO ACTUAL
+
+### Pasos:
+1. Estar logged in en cualquier página
+2. Ver en la esquina superior derecha:
+   - 👤 **Nombre del usuario**
+   - Emoji del rol (👨‍💼 🏥 👨‍⚕️ 🚑)
+   - **Rol** del usuario
+
+---
+
+## 5️⃣ VERIFICAR PERMISOS EN DESARROLLO
+
+### Usar `verificacion_permisos.html`:
+
+1. Abrir `verificacion_permisos.html` en navegador
+2. Hará automáticamente 5 pruebas:
+   - ✅ Verifica que `permissions.js` está cargado
+   - ✅ Muestra información del usuario actual
+   - ✅ Lista todos los permisos del usuario
+   - ✅ Muestra matriz de roles disponibles
+   - ✅ Verifica almacenamiento en localStorage
+
+3. Botones disponibles:
+   - **🔄 Ejecutar Pruebas** - Vuelve a correr todas las verificaciones
+   - **🗑️ Limpiar Datos** - Elimina sesión actual
+   - **← Volver** - Regresa al menú
+
+---
+
+## 6️⃣ USAR PERMISOS EN CÓDIGO
+
+### Verificar Permiso:
+```javascript
+// Importa permissions.js en el HTML
+<script src="permissions.js"></script>
+
+// En JavaScript
+if (PermissionManager.hasPermission(PERMISSIONS.CREATE_USER)) {
+    console.log("Puede crear usuarios");
+} else {
+    console.log("No tiene permiso");
+}
+```
+
+### Verificar Rol:
+```javascript
+// Verificar si es Administrador
+if (PermissionManager.isAdmin()) {
+    // Mostrar panel admin
+}
+
+// Verificar rol específico
+if (PermissionManager.hasRole(ROLES.MEDICO)) {
+    // Mostrar opciones de médico
+}
+```
+
+### En HTML:
+```html
+<!-- Ocultar/mostrar según permiso -->
+<button data-permission="create_user">Crear Usuario</button>
+
+<!-- Solo para un rol específico -->
+<div data-role-only="Administrador">
+    Panel solo para administradores
+</div>
+
+<!-- Deshabilitar sin permiso -->
+<button data-permission-disable="delete_user">Eliminar</button>
+```
+
+---
+
+## 7️⃣ AUDITORÍA - VER CAMBIOS REGISTRADOS
+
+### Acceder a registro de cambios:
+
+1. Abrir navegador
+2. Presionar **F12** para abrir Developer Tools
+3. Ir a pestaña **Console**
+4. Escribir:
+```javascript
+JSON.parse(localStorage.getItem('auditLog')).forEach(log => {
+    console.log(log.action, log.timestamp, log.admin);
+});
+```
+
+5. Se mostrarán todos los cambios registrados
+
+---
+
+## 8️⃣ CREAR NUEVO ROL (Desarrollo)
+
+### Pasos:
+1. Abrir `permissions.js`
+2. Buscar objeto `ROLES`
+3. Agregar nuevo rol:
+```javascript
+const ROLES = {
+    ADMIN: 'Administrador',
+    MEDICO: 'Medico',
+    PARAMEDICO: 'Paramedico',
+    CONDUCTOR: 'Conductor',
+    NUEVO_ROL: 'NuevoRol'  // ← AGREGAR AQUÍ
+};
+```
+
+4. En `PERMISSIONS` agregar permisos específicos
+5. En `ROLE_PERMISSIONS` asignar permisos al nuevo rol:
+```javascript
+const ROLE_PERMISSIONS = {
+    [ROLES.NUEVO_ROL]: [
+        PERMISSIONS.CREATE_HISTORY,
+        PERMISSIONS.VIEW_HISTORY,
+        // ... más permisos
+    ]
+};
+```
+
+6. Guardar cambios
+7. El nuevo rol aparecerá en dropdown de crear usuario
+
+---
+
+## 9️⃣ CREAR NUEVO PERMISO (Desarrollo)
+
+### Pasos:
+1. Abrir `permissions.js`
+2. Buscar objeto `PERMISSIONS`
+3. Agregar nuevo permiso:
+```javascript
+const PERMISSIONS = {
+    // ... permisos existentes
+    NUEVO_PERMISO: 'nuevo_permiso'  // ← AGREGAR AQUÍ
+};
+```
+
+4. En `ROLE_PERMISSIONS` agregar a los roles que lo necesitan
+5. En código usar:
+```javascript
+if (PermissionManager.hasPermission(PERMISSIONS.NUEVO_PERMISO)) {
+    // Permitir acción
+}
+```
+
+---
+
+## 🔟 TROUBLESHOOTING
+
+### ❌ Error: "No tiene permiso"
+- Verificar rol del usuario
+- Ir a Panel Admin → Cambiar Rol
+- Recargar página
+
+### ❌ Usuario bloqueado
+- Admin puede cambiar contraseña desde Panel Admin
+- Buscar usuario → Botón 🔑 Resetear
+
+### ❌ No aparecen opciones admin
+- Verificar que sea Administrador
+- Limpiar caché (Ctrl+F5)
+- Verificar localStorage (F12 → Application)
+
+### ❌ currentUser no existe
+- Verificar que `app.js` guarda `currentUser` al login
+- Revisar línea: `localStorage.setItem('currentUser', ...)`
+
+---
+
+## ⚙️ CONFIGURACIÓN EN PRODUCCIÓN
+
+Para poner en producción, implementar:
+
+1. **Backend Validation** ✅ IMPORTANTE
+   - Validar permisos en servidor
+   - No confiar solo en cliente
+
+2. **JWT Authentication** ✅ IMPORTANTE
+   - Tokens con expiración
+   - Signatures seguras
+
+3. **Password Encryption** ✅ IMPORTANTE
+   - Usar bcryptjs en servidor
+   - NO guardar contraseñas en texto
+
+4. **HTTPS** ✅ OBLIGATORIO
+   - Certificado SSL
+   - Redireccionar HTTP → HTTPS
+
+5. **Rate Limiting**
+   - Limitar intentos de login
+   - Proteger contra brute force
+
+6. **2FA (Autenticación de Dos Factores)**
+   - Código por SMS o Email
+   - Autenticador (Google Authenticator)
+
+---
+
+## 📞 SOPORTE Y PREGUNTAS
+
+**¿Cómo agregar un nuevo permiso?**
+- Ver sección **9️⃣ CREAR NUEVO PERMISO**
+
+**¿Cómo crear un nuevo rol?**
+- Ver sección **8️⃣ CREAR NUEVO ROL**
+
+**¿Cómo usar en mi código?**
+- Ver sección **6️⃣ USAR PERMISOS EN CÓDIGO**
+
+**¿No funciona?**
+- Ver sección **🔟 TROUBLESHOOTING**
+- Usar `verificacion_permisos.html` para diagnosticar
+

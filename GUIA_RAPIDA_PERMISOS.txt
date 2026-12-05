@@ -1,0 +1,115 @@
+# 🔐 Guía Rápida: Sistema de Roles y Permisos
+
+## ¿Qué es el Sistema de Roles?
+
+El sistema controla qué puede hacer cada usuario basándose en su **rol**:
+- 👨‍💼 **Administrador**: Acceso total
+- 👨‍⚕️ **Médico**: Acceso a historias y reportes
+- 🏥 **Paramédico**: Crear formularios
+- 🚑 **Conductor**: Acceso limitado
+
+## 🚀 Comenzar
+
+### 1. Crear un Usuario con Rol
+1. Ir a **Panel Admin** → **Crear Usuario**
+2. Llenar información
+3. Seleccionar el rol del dropdown
+4. Hacer clic en "Crear Usuario"
+
+### 2. Cambiar Rol de Usuario Existente
+1. Ir a **Panel Admin** → **Usuarios**
+2. Buscar el usuario
+3. Hacer clic en botón azul "🔄 Cambiar Rol"
+4. Seleccionar nuevo rol
+5. Se registra automáticamente en auditoría
+
+## 📊 Matriz de Acceso Rápida
+
+| Acción | Admin | Médico | Paramédico | Conductor |
+|--------|-------|--------|-----------|-----------|
+| Crear usuarios | ✅ | ❌ | ❌ | ❌ |
+| Ver historias | ✅ | ✅ | Propias | Básicas |
+| Crear historias | ✅ | ✅ | ✅ | ❌ |
+| Ver reportes | ✅ | ✅ | ❌ | ❌ |
+
+## 💡 Usar en Código
+
+### Verificar Permiso
+```javascript
+if (PermissionManager.hasPermission(PERMISSIONS.CREATE_USER)) {
+    // Permitir acción
+}
+```
+
+### Verificar Rol
+```javascript
+if (PermissionManager.hasRole(ROLES.ADMIN)) {
+    // Admin only
+}
+```
+
+### Ocultar/Mostrar UI
+```html
+<!-- Solo visible para admin -->
+<button data-role-only="Administrador">Admin Button</button>
+
+<!-- Deshabilitado si no tiene permiso -->
+<button data-permission-disable="delete_user">Delete</button>
+```
+
+## 📋 Auditoria
+
+Todas las acciones se registran:
+- ✅ Creación de usuarios
+- ✅ Cambios de rol
+- ✅ Cambios de contraseña
+- ✅ Eliminación de usuarios
+
+**Ver registro**: Panel Admin → Pestaña de Seguridad (futuro)
+
+## ⚠️ Notas Importantes
+
+1. **Almacenamiento Local**: Actualmente usa localStorage
+2. **Para Producción**: Usar backend con JWT y validación de servidor
+3. **Seguridad**: Las contraseñas están codificadas (no encriptadas)
+4. **Expiración**: Sin expiración de sesión (agregar en producción)
+
+## 🔒 Mejoras de Seguridad
+
+Para pasar a producción, implementar:
+
+```
+[ ] Validación de permisos en servidor
+[ ] JWT con expiración
+[ ] Encriptación de contraseñas (bcrypt)
+[ ] HTTPS obligatorio
+[ ] Rate limiting en login
+[ ] 2FA (Autenticación de Dos Factores)
+[ ] Logs de auditoría en BD
+[ ] Sesiones seguras (httpOnly cookies)
+```
+
+## 🆘 Troubleshooting
+
+### Error: "No tiene permiso"
+- Verificar rol del usuario
+- Ir a Panel Admin → Cambiar Rol
+- Recargar la página después de cambiar rol
+
+### Usuario bloqueado
+- Admin puede cambiar contraseña
+- Ver Panel Admin → Usuarios → 🔑 Resetear
+
+### No aparecen opciones del admin
+- Verificar que sea Administrador
+- Verificar que `currentUser` esté en localStorage
+- Limpiar caché y recargar
+
+## 📞 Soporte
+
+Para agregar nuevos permisos o roles:
+1. Editar `permissions.js`
+2. Agregar a `PERMISSIONS` y `ROLE_PERMISSIONS`
+3. Usar `PermissionManager.hasPermission()` en código
+4. Documentar cambios
+

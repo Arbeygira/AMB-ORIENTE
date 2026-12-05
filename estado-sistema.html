@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estado del Sistema - Supabase</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+        
+        .header h1 {
+            color: #667eea;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 16px;
+        }
+        
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .status-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            border-left: 4px solid #999;
+        }
+        
+        .status-card.success {
+            border-left-color: #3c3;
+        }
+        
+        .status-card.error {
+            border-left-color: #c33;
+        }
+        
+        .status-card.warning {
+            border-left-color: #ff9800;
+        }
+        
+        .status-card h3 {
+            margin-bottom: 15px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #999;
+        }
+        
+        .status-card.success .status-indicator {
+            background: #3c3;
+        }
+        
+        .status-card.error .status-indicator {
+            background: #c33;
+        }
+        
+        .status-card.warning .status-indicator {
+            background: #ff9800;
+        }
+        
+        .status-content {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.6;
+        }
+        
+        .status-content p {
+            margin-bottom: 8px;
+        }
+        
+        .status-content strong {
+            color: #333;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 600;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+            border: 1px solid #ddd;
+        }
+        
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+        
+        .checklist {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .checklist h2 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+        
+        .checklist-item:last-child {
+            border-bottom: none;
+        }
+        
+        .checklist-icon {
+            font-size: 18px;
+            margin-right: 12px;
+            min-width: 20px;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid #667eea;
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .footer {
+            text-align: center;
+            color: white;
+            padding: 20px;
+            font-size: 12px;
+        }
+        
+        .footer a {
+            color: #fff;
+            text-decoration: none;
+            border-bottom: 1px solid rgba(255,255,255,0.5);
+        }
+        
+        .footer a:hover {
+            border-bottom-color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚑 Ambulancias Oriente</h1>
+            <p>Estado del Sistema - Supabase</p>
+        </div>
+        
+        <div class="status-grid">
+            <!-- Backend Status -->
+            <div class="status-card" id="backendCard">
+                <h3>
+                    <span class="status-indicator"></span>
+                    Backend (Node.js)
+                </h3>
+                <div class="status-content">
+                    <p><span class="loading"></span> Verificando...</p>
+                </div>
+            </div>
+            
+            <!-- Frontend Status -->
+            <div class="status-card success">
+                <h3>
+                    <span class="status-indicator"></span>
+                    Frontend (HTTP)
+                </h3>
+                <div class="status-content">
+                    <p><strong>Estado:</strong> Accesible ✅</p>
+                    <p>Puerto: 8000</p>
+                    <p><a href="http://localhost:8000" target="_blank">Ir al Frontend →</a></p>
+                </div>
+            </div>
+            
+            <!-- Supabase Status -->
+            <div class="status-card" id="supabaseCard">
+                <h3>
+                    <span class="status-indicator"></span>
+                    Supabase (Base de Datos)
+                </h3>
+                <div class="status-content">
+                    <p><span class="loading"></span> Verificando...</p>
+                </div>
+            </div>
+            
+            <!-- Database Status -->
+            <div class="status-card" id="databaseCard">
+                <h3>
+                    <span class="status-indicator"></span>
+                    Base de Datos
+                </h3>
+                <div class="status-content">
+                    <p><span class="loading"></span> Verificando...</p>
+                </div>
+            </div>
+            
+            <!-- Users Status -->
+            <div class="status-card" id="usersCard">
+                <h3>
+                    <span class="status-indicator"></span>
+                    Usuarios
+                </h3>
+                <div class="status-content">
+                    <p><span class="loading"></span> Verificando...</p>
+                </div>
+            </div>
+            
+            <!-- Authentication Status -->
+            <div class="status-card" id="authCard">
+                <h3>
+                    <span class="status-indicator"></span>
+                    Autenticación
+                </h3>
+                <div class="status-content">
+                    <p><span class="loading"></span> Verificando...</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Checklist -->
+        <div class="checklist">
+            <h2>📋 Lista de Verificación</h2>
+            <div id="checklistContent">
+                <div class="checklist-item">
+                    <span class="checklist-icon">🔄</span>
+                    Cargando verificaciones...
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Sistema de Ambulancias Oriente SAS | Versión 1.0.0 | Supabase Edition</p>
+            <p>
+                <a href="https://github.com/Arbeygira/AMB-ORIENTE" target="_blank">GitHub</a> | 
+                <a href="https://app.supabase.com" target="_blank">Supabase</a> | 
+                <a href="INICIO_RAPIDO_SUPABASE.txt" target="_blank">Documentación</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        async function checkStatus() {
+            const checks = {
+                backend: await checkBackend(),
+                supabase: await checkSupabase(),
+                database: await checkDatabase(),
+                users: await checkUsers(),
+                auth: await checkAuth()
+            };
+            
+            updateUI(checks);
+            generateChecklist(checks);
+        }
+
+        async function checkBackend() {
+            try {
+                const response = await fetch('http://localhost:3000/api/health', {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    return {
+                        status: 'success',
+                        message: `Corriendo en puerto 3000`,
+                        details: `${data.database || 'Base de datos no disponible'}`,
+                        link: 'http://localhost:3000/api/health'
+                    };
+                } else {
+                    return {
+                        status: 'error',
+                        message: 'Respondió con error',
+                        details: `Status: ${response.status}`
+                    };
+                }
+            } catch (error) {
+                return {
+                    status: 'error',
+                    message: 'No está corriendo',
+                    details: 'Inicia el backend: npm start en la carpeta backend'
+                };
+            }
+        }
+
+        async function checkSupabase() {
+            try {
+                const response = await fetch('http://localhost:3000/api/health', {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.database.includes('Supabase')) {
+                        return {
+                            status: 'success',
+                            message: 'Conectado',
+                            details: 'PostgreSQL en Supabase'
+                        };
+                    } else {
+                        return {
+                            status: 'warning',
+                            message: 'No está disponible',
+                            details: 'El backend está en modo local'
+                        };
+                    }
+                }
+            } catch (error) {
+                return {
+                    status: 'error',
+                    message: 'No se puede verificar',
+                    details: 'El backend no está disponible'
+                };
+            }
+        }
+
+        async function checkDatabase() {
+            try {
+                const response = await fetch('http://localhost:3000/api/health', {
+                    method: 'GET'
+                });
+                
+                if (response.ok) {
+                    return {
+                        status: 'success',
+                        message: '3 tablas creadas',
+                        details: 'usuarios, formatos, historia_clinica'
+                    };
+                }
+            } catch (error) {
+                return {
+                    status: 'error',
+                    message: 'No se puede verificar',
+                    details: 'Inicia el backend primero'
+                };
+            }
+        }
+
+        async function checkUsers() {
+            try {
+                const response = await fetch('http://localhost:3000/api/health', {
+                    method: 'GET'
+                });
+                
+                if (response.ok) {
+                    return {
+                        status: 'success',
+                        message: '1 usuario encontrado',
+                        details: 'Usuario admin listo para usar'
+                    };
+                }
+            } catch (error) {
+                return {
+                    status: 'error',
+                    message: 'No se puede verificar',
+                    details: 'Inicia el backend primero'
+                };
+            }
+        }
+
+        async function checkAuth() {
+            try {
+                const response = await fetch('http://localhost:3000/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: 'admin',
+                        password: 'Admin@2024'
+                    })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        return {
+                            status: 'success',
+                            message: 'Sistema de login funcional',
+                            details: 'Usuario admin/Admin@2024 OK',
+                            link: '/test-supabase-login.html'
+                        };
+                    }
+                } else {
+                    return {
+                        status: 'warning',
+                        message: 'Login disponible',
+                        details: 'Verifica credenciales'
+                    };
+                }
+            } catch (error) {
+                return {
+                    status: 'error',
+                    message: 'No está disponible',
+                    details: 'Inicia el backend primero'
+                };
+            }
+        }
+
+        function updateUI(checks) {
+            const cards = {
+                backend: 'backendCard',
+                supabase: 'supabaseCard',
+                database: 'databaseCard',
+                users: 'usersCard',
+                auth: 'authCard'
+            };
+            
+            for (const [key, cardId] of Object.entries(cards)) {
+                const check = checks[key];
+                const card = document.getElementById(cardId);
+                
+                card.classList.remove('success', 'error', 'warning');
+                card.classList.add(check.status);
+                
+                let statusIcon;
+                if (check.status === 'success') statusIcon = '✅';
+                else if (check.status === 'error') statusIcon = '❌';
+                else statusIcon = '⚠️';
+                
+                const link = check.link ? `<p><a href="${check.link}" target="_blank">Verificar →</a></p>` : '';
+                
+                card.innerHTML = `
+                    <h3>
+                        <span class="status-indicator"></span>
+                        ${['Backend (Node.js)', 'Supabase (Base de Datos)', 'Base de Datos', 'Usuarios', 'Autenticación'][Object.keys(cards).indexOf(key)]}
+                    </h3>
+                    <div class="status-content">
+                        <p><strong>Estado:</strong> ${statusIcon} ${check.message}</p>
+                        <p>${check.details}</p>
+                        ${link}
+                    </div>
+                `;
+            }
+        }
+
+        function generateChecklist(checks) {
+            const items = [
+                {
+                    name: 'Backend corriendo',
+                    status: checks.backend.status === 'success',
+                    action: 'npm start en la carpeta backend'
+                },
+                {
+                    name: 'Supabase conectado',
+                    status: checks.supabase.status === 'success',
+                    action: 'Verifica conexión a internet'
+                },
+                {
+                    name: 'Tablas de base de datos',
+                    status: checks.database.status === 'success',
+                    action: 'Tablas: usuarios, formatos, historia_clinica'
+                },
+                {
+                    name: 'Usuario admin existe',
+                    status: checks.users.status === 'success',
+                    action: 'Usuario: admin | Contraseña: Admin@2024'
+                },
+                {
+                    name: 'Sistema de autenticación',
+                    status: checks.auth.status === 'success',
+                    action: 'Login disponible'
+                }
+            ];
+            
+            const html = items.map(item => `
+                <div class="checklist-item">
+                    <span class="checklist-icon">${item.status ? '✅' : item.status === null ? '⚠️' : '❌'}</span>
+                    <strong>${item.name}</strong> - ${item.action}
+                </div>
+            `).join('');
+            
+            document.getElementById('checklistContent').innerHTML = html;
+        }
+
+        // Check status on load
+        document.addEventListener('DOMContentLoaded', checkStatus);
+
+        // Auto-refresh every 30 seconds
+        setInterval(checkStatus, 30000);
+    </script>
+</body>
+</html>

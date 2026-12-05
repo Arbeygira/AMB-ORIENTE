@@ -74,6 +74,7 @@ async function handleLogin() {
             // Store token and user info
             localStorage.setItem('token', result.token);
             localStorage.setItem('user', JSON.stringify(result.user));
+            localStorage.setItem('currentUser', JSON.stringify(result.user)); // Para permissions.js
             
             console.log('✓ Login exitoso con MongoDB backend');
             
@@ -119,6 +120,7 @@ async function handleLogin() {
             const token = btoa(JSON.stringify(session) + ':' + Date.now());
             localStorage.setItem('token', token);
             localStorage.setItem('user', JSON.stringify(session));
+            localStorage.setItem('currentUser', JSON.stringify(session)); // Para permissions.js
             
             // Update last login
             user.lastLogin = new Date().toISOString();

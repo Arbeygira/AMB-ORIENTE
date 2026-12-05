@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reportes de Atenciones - Ambulancias Oriente</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="permissions.js"></script>
+    <style>
+        .reporte-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .reporte-header {
+            background-color: var(--primary-color);
+            color: var(--white);
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .reporte-header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+
+        .btn-volver {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: var(--white);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-volver:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.8);
+        }
+
+        .filters-section {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-group label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--primary-color);
+            font-size: 13px;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-filter {
+            background-color: var(--secondary-color);
+            color: var(--white);
+            border: none;
+            padding: 8px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            font-size: 13px;
+        }
+
+        .btn-filter:hover {
+            background-color: #005a87;
+        }
+
+        .btn-export {
+            background-color: var(--success-color);
+            color: var(--white);
+        }
+
+        .btn-export:hover {
+            background-color: #218838;
+        }
+
+        .btn-reset {
+            background-color: #666;
+            color: var(--white);
+        }
+
+        .btn-reset:hover {
+            background-color: #555;
+        }
+
+        .reporte-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-box {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-box .value {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--secondary-color);
+            margin: 10px 0;
+        }
+
+        .stat-box .label {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .table-responsive {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow-x: auto;
+            margin-bottom: 25px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        thead {
+            background-color: var(--primary-color);
+            color: var(--white);
+        }
+
+        th {
+            padding: 12px;
+            text-align: left;
+            font-weight: bold;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        tbody tr:hover {
+            background-color: var(--light-gray);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            color: var(--white);
+        }
+
+        .status-completado {
+            background-color: var(--success-color);
+        }
+
+        .status-pendiente {
+            background-color: var(--warning-color);
+            color: var(--text-color);
+        }
+
+        .status-en-progreso {
+            background-color: var(--secondary-color);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .empty-state p {
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .btn-ver {
+            background-color: var(--secondary-color);
+            color: var(--white);
+            border: none;
+            padding: 6px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 11px;
+            transition: background-color 0.3s;
+        }
+
+        .btn-ver:hover {
+            background-color: #005a87;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .reporte-container {
+                padding: 10px;
+            }
+
+            .reporte-header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+                padding: 15px;
+            }
+
+            .reporte-header h1 {
+                font-size: 20px;
+            }
+
+            .filters-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-buttons {
+                flex-direction: column;
+            }
+
+            .btn-filter {
+                width: 100%;
+            }
+
+            .reporte-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 8px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .reporte-container {
+                padding: 5px;
+            }
+
+            .reporte-header {
+                padding: 10px;
+            }
+
+            .reporte-header h1 {
+                font-size: 18px;
+            }
+
+            .filters-section {
+                padding: 10px;
+            }
+
+            .reporte-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-box .value {
+                font-size: 20px;
+            }
+
+            table {
+                font-size: 11px;
+            }
+
+            th, td {
+                padding: 6px;
+            }
+
+            .table-responsive {
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="reporte-container">
+        <!-- Header -->
+        <div class="reporte-header">
+            <div>
+                <h1>📊 Reportes de Atenciones</h1>
+                <p style="margin: 5px 0 0 0; opacity: 0.9;">Análisis de Historias Clínicas y Atenciones</p>
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <a href="dashboard.html" class="btn-volver">← Volver</a>
+                <button class="btn-logout" onclick="logout()">Salir</button>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters-section">
+            <div class="filters-grid">
+                <div class="filter-group">
+                    <label for="filterFecha">Desde:</label>
+                    <input type="date" id="filterFecha" placeholder="Fecha inicio">
+                </div>
+                <div class="filter-group">
+                    <label for="filterFechaFin">Hasta:</label>
+                    <input type="date" id="filterFechaFin" placeholder="Fecha fin">
+                </div>
+                <div class="filter-group">
+                    <label for="filterDestino">Destino:</label>
+                    <select id="filterDestino">
+                        <option value="">Todos</option>
+                        <option value="Hospital">Hospital</option>
+                        <option value="Clínica">Clínica</option>
+                        <option value="Puesto de Salud">Puesto de Salud</option>
+                        <option value="En Domicilio">En Domicilio</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="filterParamedico">Paramédico:</label>
+                    <select id="filterParamedico">
+                        <option value="">Todos</option>
+                    </select>
+                </div>
+            </div>
+            <div class="filter-buttons">
+                <button class="btn-filter" onclick="aplicarFiltros()">🔍 Filtrar</button>
+                <button class="btn-reset" onclick="limpiarFiltros()">🔄 Limpiar Filtros</button>
+                <button class="btn-export" onclick="exportarPDF()">📥 Descargar PDF</button>
+                <button class="btn-export" onclick="exportarCSV()">📊 Descargar Excel</button>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="reporte-stats">
+            <div class="stat-box">
+                <div class="label">Total Atenciones</div>
+                <div class="value" id="totalAtenciones">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="label">Promedio por Día</div>
+                <div class="value" id="promedioDiario">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="label">Destino Principal</div>
+                <div class="value" id="destinoPrincipal" style="font-size: 14px;">-</div>
+            </div>
+            <div class="stat-box">
+                <div class="label">Periodo</div>
+                <div class="value" id="periodoDias" style="font-size: 14px;">-</div>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-responsive">
+            <table id="reporteTable">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Paciente</th>
+                        <th>Documento</th>
+                        <th>Edad</th>
+                        <th>Paramédico</th>
+                        <th>Destino</th>
+                        <th>Motivo</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="reporteBody">
+                    <tr>
+                        <td colspan="8" class="empty-state">
+                            <div class="empty-state-icon">📭</div>
+                            <p>No hay registros para mostrar</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('token');
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+        if (!token) {
+            window.location.href = 'index_login.html';
+        }
+
+        let allHistories = [];
+
+        function loadReportes() {
+            allHistories = JSON.parse(localStorage.getItem('historias') || '[]');
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+
+            // Populate paramedic filter
+            const paramedicos = [...new Set(allHistories.map(h => h.nombreParamedico).filter(Boolean))];
+            const filterParamedico = document.getElementById('filterParamedico');
+            paramedicos.forEach(p => {
+                const option = document.createElement('option');
+                option.value = p;
+                option.textContent = p;
+                filterParamedico.appendChild(option);
+            });
+
+            // Load initial data
+            aplicarFiltros();
+        }
+
+        function aplicarFiltros() {
+            const fechaInicio = document.getElementById('filterFecha').value;
+            const fechaFin = document.getElementById('filterFechaFin').value;
+            const destino = document.getElementById('filterDestino').value;
+            const paramedico = document.getElementById('filterParamedico').value;
+
+            let filtered = allHistories;
+
+            if (fechaInicio) {
+                filtered = filtered.filter(h => h.createdAt >= fechaInicio);
+            }
+
+            if (fechaFin) {
+                const nextDay = new Date(fechaFin);
+                nextDay.setDate(nextDay.getDate() + 1);
+                filtered = filtered.filter(h => h.createdAt < nextDay.toISOString().split('T')[0]);
+            }
+
+            if (destino) {
+                filtered = filtered.filter(h => h.destino === destino);
+            }
+
+            if (paramedico) {
+                filtered = filtered.filter(h => h.nombreParamedico === paramedico);
+            }
+
+            mostrarReportes(filtered);
+        }
+
+        function limpiarFiltros() {
+            document.getElementById('filterFecha').value = '';
+            document.getElementById('filterFechaFin').value = '';
+            document.getElementById('filterDestino').value = '';
+            document.getElementById('filterParamedico').value = '';
+            aplicarFiltros();
+        }
+
+        function mostrarReportes(historias) {
+            const tbody = document.getElementById('reporteBody');
+            const totalAtenciones = document.getElementById('totalAtenciones');
+            const promedioDiario = document.getElementById('promedioDiario');
+            const destinoPrincipal = document.getElementById('destinoPrincipal');
+            const periodoDias = document.getElementById('periodoDias');
+
+            totalAtenciones.textContent = historias.length;
+
+            if (historias.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="empty-state"><div class="empty-state-icon">📭</div><p>No hay registros para mostrar</p></td></tr>';
+                promedioDiario.textContent = '0';
+                destinoPrincipal.textContent = '-';
+                periodoDias.textContent = '-';
+                return;
+            }
+
+            // Calculate statistics
+            const fechas = historias.map(h => new Date(h.createdAt).toDateString());
+            const diasUnicos = new Set(fechas).size;
+            promedioDiario.textContent = (historias.length / (diasUnicos || 1)).toFixed(1);
+
+            const destinos = historias.map(h => h.destino).filter(Boolean);
+            const destinoCount = {};
+            destinos.forEach(d => {
+                destinoCount[d] = (destinoCount[d] || 0) + 1;
+            });
+            const principal = Object.keys(destinoCount).reduce((a, b) => destinoCount[a] > destinoCount[b] ? a : b, 'N/A');
+            destinoPrincipal.textContent = principal;
+
+            const fechasOrd = historias.map(h => new Date(h.createdAt));
+            const minFecha = new Date(Math.min(...fechasOrd));
+            const maxFecha = new Date(Math.max(...fechasOrd));
+            const dias = Math.ceil((maxFecha - minFecha) / (1000 * 60 * 60 * 24)) + 1;
+            periodoDias.textContent = dias + ' días';
+
+            // Render table
+            tbody.innerHTML = historias.map(h => `
+                <tr>
+                    <td>${new Date(h.createdAt).toLocaleDateString('es-ES')}</td>
+                    <td><strong>${h.nombrePaciente || 'N/A'}</strong></td>
+                    <td>${h.numeroDocumento || 'N/A'}</td>
+                    <td>${h.edadPaciente || 'N/A'}</td>
+                    <td>${h.nombreParamedico || 'N/A'}</td>
+                    <td><span class="status-badge status-completado">${h.destino || 'Pendiente'}</span></td>
+                    <td>${(h.motivoConsulta || 'N/A').substring(0, 30)}...</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn-ver" onclick="verDetalles('${h.numeroDocumento}')">Ver</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function verDetalles(doc) {
+            const historia = allHistories.find(h => h.numeroDocumento === doc);
+            if (historia) {
+                localStorage.setItem('historiaSeleccionada', JSON.stringify(historia));
+                window.open('historia_clinica.html', '_blank');
+            }
+        }
+
+        function exportarPDF() {
+            const historias = document.getElementById('reporteTable').innerText;
+            const doc = `
+REPORTE DE ATENCIONES - AMBULANCIAS ORIENTE SAS
+Fecha: ${new Date().toLocaleDateString('es-ES')}
+Usuario: ${user.fullName || user.username}
+
+${historias}
+
+Generado por: Sistema de Atención Prehospitalaria
+            `;
+            const blob = new Blob([doc], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Reporte_Atenciones_${new Date().getTime()}.txt`;
+            a.click();
+        }
+
+        function exportarCSV() {
+            const historias = JSON.parse(localStorage.getItem('historias') || '[]');
+            let csv = 'Fecha,Paciente,Documento,Edad,Paramedico,Destino,Motivo\n';
+            historias.forEach(h => {
+                csv += `"${new Date(h.createdAt).toLocaleDateString('es-ES')}","${h.nombrePaciente}","${h.numeroDocumento}","${h.edadPaciente}","${h.nombreParamedico}","${h.destino}","${h.motivoConsulta}"\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Reporte_Atenciones_${new Date().getTime()}.csv`;
+            a.click();
+        }
+
+        function logout() {
+            if (confirm('¿Está seguro de que desea cerrar sesión?')) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = 'index_login.html';
+            }
+        }
+
+        // Load on startup
+        loadReportes();
+    </script>
+</body>
+</html>
