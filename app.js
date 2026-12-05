@@ -77,9 +77,9 @@ async function handleLogin() {
             
             console.log('✓ Login exitoso con MongoDB backend');
             
-            // Redirect to form
+            // Redirect to menu
             setTimeout(() => {
-                window.location.href = 'form.html';
+                window.location.href = 'menu.html';
             }, 500);
             
         } catch (backendError) {
@@ -127,9 +127,9 @@ async function handleLogin() {
             
             console.log('✓ Login exitoso con localStorage local');
             
-            // Redirect to form
+            // Redirect to menu
             setTimeout(() => {
-                window.location.href = 'form.html';
+                window.location.href = 'menu.html';
             }, 500);
         }
         

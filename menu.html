@@ -1,0 +1,215 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menú Principal - Ambulancias Oriente</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .menu-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .menu-header {
+            background-color: var(--primary-color);
+            color: var(--white);
+            padding: 30px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .menu-header h1 {
+            margin: 0 0 10px 0;
+            font-size: 32px;
+        }
+
+        .menu-header p {
+            margin: 5px 0;
+            opacity: 0.9;
+        }
+
+        .user-info {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 4px;
+            margin-top: 15px;
+            display: inline-block;
+        }
+
+        .menu-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            flex: 1;
+        }
+
+        .menu-card {
+            background-color: var(--white);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .menu-card:hover {
+            border-color: var(--secondary-color);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .menu-card-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .menu-card h2 {
+            color: var(--primary-color);
+            margin: 0 0 10px 0;
+            font-size: 22px;
+        }
+
+        .menu-card p {
+            color: #666;
+            margin: 0 0 20px 0;
+            line-height: 1.5;
+        }
+
+        .menu-card a {
+            display: inline-block;
+            background-color: var(--secondary-color);
+            color: var(--white);
+            padding: 12px 30px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        .menu-card a:hover {
+            background-color: #005a87;
+        }
+
+        .admin-section {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid var(--border-color);
+        }
+
+        .admin-section h2 {
+            color: var(--primary-color);
+            margin-top: 0;
+        }
+
+        .menu-footer {
+            text-align: center;
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+            margin-top: 40px;
+        }
+
+        .menu-footer a {
+            background-color: var(--danger-color);
+            color: var(--white);
+            padding: 10px 20px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: bold;
+            display: inline-block;
+            transition: background-color 0.3s;
+        }
+
+        .menu-footer a:hover {
+            background-color: #c82333;
+        }
+
+        .role-badge {
+            display: inline-block;
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="menu-container">
+        <div class="menu-header">
+            <h1>🚑 Ambulancias Oriente SAS</h1>
+            <p>Sistema de Atención Prehospitalaria</p>
+            <div class="user-info">
+                <strong id="userFullName">Usuario</strong>
+                <span class="role-badge" id="userRole">Rol</span>
+                <br>
+                <small style="opacity: 0.8;">Sesión activa</small>
+            </div>
+        </div>
+
+        <div class="menu-content">
+            <!-- Tarjeta: Formulario de Atención -->
+            <div class="menu-card">
+                <div class="menu-card-icon">📋</div>
+                <h2>Formulario de Atención</h2>
+                <p>Registre la atención prehospitalaria del paciente de forma completa y detallada.</p>
+                <a href="form.html">Acceder →</a>
+            </div>
+
+            <!-- Tarjeta: Historia Clínica -->
+            <div class="menu-card">
+                <div class="menu-card-icon">📝</div>
+                <h2>Historia Clínica</h2>
+                <p>Consulte y registre historias clínicas de pacientes. Busque por número de documento.</p>
+                <a href="historia_clinica.html">Acceder →</a>
+            </div>
+
+            <!-- Tarjeta: Administración (solo admin) -->
+            <div class="menu-card" id="adminCard" style="display: none;">
+                <div class="menu-card-icon">⚙️</div>
+                <h2>Panel Administrativo</h2>
+                <p>Gestione usuarios, permisos y vea reportes del sistema.</p>
+                <a href="admin.html">Acceder →</a>
+            </div>
+        </div>
+
+        <div class="menu-footer">
+            <a href="#" onclick="logout(); return false;">🚪 Cerrar Sesión</a>
+        </div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('token');
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+        if (!token) {
+            window.location.href = 'index_login.html';
+        }
+
+        // Mostrar información del usuario
+        document.getElementById('userFullName').textContent = user.fullName || user.username || 'Usuario';
+        document.getElementById('userRole').textContent = user.role || 'Sin Rol';
+
+        // Mostrar panel de administración solo si el usuario es administrador
+        if (user.role === 'Administrador') {
+            document.getElementById('adminCard').style.display = 'block';
+        }
+
+        function logout() {
+            if (confirm('¿Está seguro de que desea cerrar sesión?')) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = 'index_login.html';
+            }
+        }
+    </script>
+</body>
+</html>

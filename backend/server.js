@@ -38,6 +38,8 @@ MongoClient.connect(MONGODB_URI, { useUnifiedTopology: true })
         // Create indexes
         db.collection('usuarios').createIndex({ username: 1 }, { unique: true });
         db.collection('formatos').createIndex({ createdAt: -1 });
+        db.collection('historia_clinica').createIndex({ numeroDocumento: 1 });
+        db.collection('historia_clinica').createIndex({ createdAt: -1 });
     })
     .catch(err => {
         mongoConnected = false;
@@ -514,6 +516,272 @@ app.get('/api/estadisticas', verifyToken, async (req, res) => {
                 medicoCount,
                 timestamp: new Date().toISOString()
             }
+        });
+    } catch (error) {
+        res.status(500).json({ success: false, error: error.message });
+    }
+});
+
+// ============================================================================
+// ENDPOINTS PARA HISTORIA CLÍNICA
+// ============================================================================
+
+// 15. Guardar historia clínica (Formato de Atención Prehospitalaria)
+app.post('/api/historia-clinica', verifyToken, async (req, res) => {
+    try {
+        const historiaData = {
+            // Información del Paciente
+            numeroDocumento: req.body.numeroDocumento || '',
+            tipoDocumento: req.body.tipoDocumento || '',
+            nombrePaciente: req.body.nombrePaciente || '',
+            apellidoPaciente: req.body.apellidoPaciente || '',
+            fechaNacimiento: req.body.fechaNacimiento || '',
+            edadPaciente: req.body.edadPaciente || '',
+            sexo: req.body.sexo || '',
+            telefonoContacto: req.body.telefonoContacto || '',
+            domicilioPaciente: req.body.domicilioPaciente || '',
+            
+            // Información de la Atención
+            fechaAtencion: req.body.fechaAtencion || new Date().toISOString(),
+            horaAtencion: req.body.horaAtencion || '',
+            lugarAtencion: req.body.lugarAtencion || '',
+            tipoAtencion: req.body.tipoAtencion || '',
+            
+            // Motivo de Consulta
+            motivoConsulta: req.body.motivoConsulta || '',
+            descripcionIncidente: req.body.descripcionIncidente || '',
+            
+            // Signos Vitales
+            signosVitales: {
+                frecuenciaCardiaca: req.body.signosVitales?.frecuenciaCardiaca || '',
+                frecuenciaRespiratoria: req.body.signosVitales?.frecuenciaRespiratoria || '',
+                presionArterial: req.body.signosVitales?.presionArterial || '',
+                temperatura: req.body.signosVitales?.temperatura || '',
+                saturacionOxigeno: req.body.signosVitales?.saturacionOxigeno || '',
+                glucemia: req.body.signosVitales?.glucemia || ''
+            },
+            
+            // Examen Físico
+            examenFisico: req.body.examenFisico || '',
+            
+            // Procedimientos Realizados
+            procedimientosRealizados: req.body.procedimientosRealizados || [],
+            
+            // Medicamentos Administrados
+            medicamentosAdministrados: req.body.medicamentosAdministrados || [],
+            
+            // Destino Final
+            destinoFinal: req.body.destinoFinal || '',
+            nombreInstitución: req.body.nombreInstitución || '',
+            
+            // Información del Personal
+            nombreParamedico: req.body.nombreParamedico || '',
+            cedulaParamedico: req.body.cedulaParamedico || '',
+            nombreMedico: req.body.nombreMedico || '',
+            cedulaMedico: req.body.cedulaMedico || '',
+            
+            // Información de Ambulancia
+            numeroAmbulancia: req.body.numeroAmbulancia || '',
+            placa: req.body.placa || '',
+            
+            // Observaciones
+            observacionesAdicionales: req.body.observacionesAdicionales || '',
+            
+            // Metadatos
+            userId: new ObjectId(req.user.id),
+            username: req.user.username,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+        };
+        
+        // Validar que al menos el número de documento esté presente
+        if (!historiaData.numeroDocumento) {
+            return res.status(400).json({
+                success: false,
+                error: 'El número de documento del paciente es requerido'
+            });
+        }
+        
+        const result = await db.collection('historia_clinica').insertOne(historiaData);
+        
+        res.status(201).json({
+            success: true,
+            message: 'Historia clínica guardada correctamente',
+            historiaId: result.insertedId.toString(),
+            numeroDocumento: historiaData.numeroDocumento
+        });
+    } catch (error) {
+        res.status(500).json({ success: false, error: error.message });
+    }
+});
+
+// 16. Obtener historia clínica por ID
+app.get('/api/historia-clinica/:id', verifyToken, async (req, res) => {
+    try {
+        const historia = await db.collection('historia_clinica')
+            .findOne({ _id: new ObjectId(req.params.id) });
+        
+        if (!historia) {
+            return res.status(404).json({
+                success: false,
+                error: 'Historia clínica no encontrada'
+            });
+        }
+        
+        res.json({
+            success: true,
+            historia: historia
+        });
+    } catch (error) {
+        res.status(500).json({ success: false, error: error.message });
+    }
+});
+
+// 17. Buscar historia clínica por número de documento del paciente
+app.get('/api/historia-clinica/paciente/:numeroDocumento', verifyToken, async (req, res) => {
+    try {
+        const numeroDocumento = req.params.numeroDocumento;
+        
+        if (!numeroDocumento) {
+            return res.status(400).json({
+                success: false,
+                error: 'El número de documento es requerido'
+            });
+        }
+        
+        const historias = await db.collection('historia_clinica')
+            .find({ numeroDocumento: numeroDocumento })
+            .sort({ fechaAtencion: -1 })
+            .toArray();
+        
+        if (historias.length === 0) {
+            return res.status(404).json({
+                success: false,
+                error: 'No se encontraron historias clínicas para este paciente'
+            });
+        }
+        
+        res.json({
+            success: true,
+            count: historias.length,
+            historias: historias
+        });
+    } catch (error) {
+        res.status(500).json({ success: false, error: error.message });
+    }
+});
+
+// 18. Obtener todas las historias clínicas del usuario (médico/paramédico)
+app.get('/api/historia-clinica', verifyToken, async (req, res) => {
+    try {
+        const historias = await db.collection('historia_clinica')
+            .find({ userId: new ObjectId(req.user.id) })
+            .sort({ createdAt: -1 })
+            .toArray();
+        
+        res.json({
+            success: true,
+            count: historias.length,
+            historias: historias
+        });
+    } catch (error) {
+        res.status(500).json({ success: false, error: error.message });
+    }
+});
+
+// 19. Actualizar historia clínica
+app.put('/api/historia-clinica/:id', verifyToken, async (req, res) => {
+    try {
+        const historia = await db.collection('historia_clinica')
+            .findOne({ _id: new ObjectId(req.params.id) });
+        
+        if (!historia) {
+            return res.status(404).json({
+                success: false,
+                error: 'Historia clínica no encontrada'
+            });
+        }
+        
+        const updateData = {
+            ...req.body,
+            updatedAt: new Date().toISOString()
+        };
+        
+        await db.collection('historia_clinica').updateOne(
+            { _id: new ObjectId(req.params.id) },
+            { $set: updateData }
+        );
+        
+        res.json({
+            success: true,
+            message: 'Historia clínica actualizada correctamente'
+        });
+    } catch (error) {
+        res.status(500).json({ success: false, error: error.message });
+    }
+});
+
+// 20. Eliminar historia clínica (solo admin)
+app.delete('/api/historia-clinica/:id', verifyToken, async (req, res) => {
+    try {
+        if (req.user.role !== 'Administrador') {
+            return res.status(403).json({
+                success: false,
+                error: 'Solo administradores pueden eliminar historias clínicas'
+            });
+        }
+        
+        const result = await db.collection('historia_clinica').deleteOne(
+            { _id: new ObjectId(req.params.id) }
+        );
+        
+        if (result.deletedCount === 0) {
+            return res.status(404).json({
+                success: false,
+                error: 'Historia clínica no encontrada'
+            });
+        }
+        
+        res.json({
+            success: true,
+            message: 'Historia clínica eliminada correctamente'
+        });
+    } catch (error) {
+        res.status(500).json({ success: false, error: error.message });
+    }
+});
+
+// 21. Reporte de historias clínicas (admin)
+app.get('/api/reportes/historia-clinica', verifyToken, async (req, res) => {
+    try {
+        if (req.user.role !== 'Administrador') {
+            return res.status(403).json({
+                success: false,
+                error: 'Solo administradores pueden ver reportes'
+            });
+        }
+        
+        const { startDate, endDate, numeroDocumento } = req.query;
+        
+        const query = {};
+        if (startDate || endDate) {
+            query.createdAt = {};
+            if (startDate) query.createdAt.$gte = new Date(startDate).toISOString();
+            if (endDate) query.createdAt.$lte = new Date(endDate).toISOString();
+        }
+        if (numeroDocumento) {
+            query.numeroDocumento = numeroDocumento;
+        }
+        
+        const historias = await db.collection('historia_clinica')
+            .find(query)
+            .sort({ createdAt: -1 })
+            .toArray();
+        
+        res.json({
+            success: true,
+            count: historias.length,
+            historias: historias
         });
     } catch (error) {
         res.status(500).json({ success: false, error: error.message });
