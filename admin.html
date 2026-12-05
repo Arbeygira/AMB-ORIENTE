@@ -236,6 +236,28 @@
             gap: 10px;
             flex-wrap: wrap;
         }
+
+        .error-message {
+            display: none;
+            background-color: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 4px;
+            border-left: 4px solid #c62828;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .success-message {
+            display: none;
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            padding: 15px;
+            border-radius: 4px;
+            border-left: 4px solid #2e7d32;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
     </style>
 </head>
 <body>
@@ -254,6 +276,7 @@
             <!-- Tabs -->
             <div class="tab-buttons">
                 <button class="tab-btn active" onclick="showTab('usuarios')">👥 Usuarios</button>
+                <button class="tab-btn" onclick="showTab('historias')">📋 Historias Clínicas</button>
                 <button class="tab-btn" onclick="showTab('crear')">➕ Crear Usuario</button>
                 <button class="tab-btn" onclick="showTab('seguridad')">🔒 Seguridad</button>
             </div>
@@ -278,6 +301,33 @@
                 </div>
 
                 <div id="usersList" class="users-list"></div>
+            </div>
+
+            <!-- Tab: Historias Clínicas -->
+            <div id="historias" class="tab-content">
+                <h2>Búsqueda de Historias Clínicas y Formularios</h2>
+                
+                <div class="info-box">
+                    <h3>🔍 Buscar por Número de Documento</h3>
+                    <p>Ingrese el número de documento del paciente para ver todas las historias clínicas y formularios guardados.</p>
+                </div>
+
+                <div class="user-form" style="margin-bottom: 25px;">
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label for="searchDoc">Número de Documento del Paciente</label>
+                            <div style="display: flex; gap: 10px;">
+                                <input type="text" id="searchDoc" placeholder="Ej: 1234567890" style="flex: 1;">
+                                <button class="btn-submit" onclick="searchByDocument()" style="width: auto;">🔍 Buscar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="searchErrorMessage" class="error-message" style="margin-bottom: 20px;"></div>
+                <div id="searchSuccessMessage" class="success-message" style="margin-bottom: 20px;"></div>
+
+                <div id="searchResults"></div>
             </div>
 
             <!-- Tab: Crear Usuario -->
@@ -653,6 +703,194 @@
             const totalSize = new Blob([JSON.stringify(localStorage)]).size / 1024;
             
             document.getElementById('storageInfo').textContent = `${totalSize.toFixed(2)} KB`;
+        }
+
+        // Function to search historias and forms by document
+        function searchByDocument() {
+            const documento = document.getElementById('searchDoc').value.trim();
+            const errorDiv = document.getElementById('searchErrorMessage');
+            const successDiv = document.getElementById('searchSuccessMessage');
+            const resultsDiv = document.getElementById('searchResults');
+
+            // Clear messages
+            errorDiv.textContent = '';
+            successDiv.textContent = '';
+            resultsDiv.innerHTML = '';
+
+            if (!documento) {
+                errorDiv.textContent = '✗ Por favor ingrese un número de documento';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            try {
+                // Search in savedForms (Historias Clínicas)
+                const forms = JSON.parse(localStorage.getItem('savedForms') || '[]');
+                const matchingForms = forms.filter(form => form.numeroDocumento === documento);
+
+                if (matchingForms.length === 0) {
+                    resultsDiv.innerHTML = `<div style="text-align: center; padding: 40px; color: #999;">
+                        <p style="font-size: 16px;">No se encontraron registros para el documento: <strong>${documento}</strong></p>
+                    </div>`;
+                    errorDiv.textContent = '✗ No hay historias clínicas para este paciente';
+                    errorDiv.style.display = 'block';
+                    return;
+                }
+
+                successDiv.textContent = `✓ Se encontraron ${matchingForms.length} historia(s) clínica(s)`;
+                successDiv.style.display = 'block';
+
+                // Display results
+                resultsDiv.innerHTML = '<h3 style="margin-top: 20px; margin-bottom: 15px;">📋 Historias Clínicas Encontradas:</h3>';
+                
+                matchingForms.forEach((form, index) => {
+                    const fecha = new Date(form.timestamp).toLocaleString('es-CO');
+                    const card = document.createElement('div');
+                    card.className = 'user-card';
+                    card.style.cursor = 'pointer';
+                    
+                    const motivo = form.motivoConsulta || 'No especificado';
+                    const nombrePaciente = form.nombrePaciente || 'No especificado';
+                    const destino = form.institucionDestino || 'No especificado';
+                    
+                    card.innerHTML = `
+                        <div class="user-info">
+                            <h3>Historia Clínica #${index + 1}</h3>
+                            <p><strong>Paciente:</strong> ${nombrePaciente}</p>
+                            <p><strong>Documento:</strong> ${form.numeroDocumento}</p>
+                            <p><strong>Edad:</strong> ${form.edadPaciente || 'N/A'} años</p>
+                            <p><strong>Género:</strong> ${form.generoPaciente || 'N/A'}</p>
+                            <p><strong>Motivo:</strong> ${motivo}</p>
+                            <p><strong>Destino:</strong> ${destino}</p>
+                            <p style="color: #999; font-size: 12px;">📅 Fecha: ${fecha}</p>
+                        </div>
+                        <div class="user-actions">
+                            <button class="btn-submit" onclick="viewHistoriaDetail(${index})" style="background-color: #007bff; cursor: pointer;">👁️ Ver</button>
+                            <button class="btn-submit" onclick="downloadHistoria(${index})" style="background-color: #28a745; cursor: pointer;">📥 Descargar</button>
+                        </div>
+                    `;
+                    resultsDiv.appendChild(card);
+                });
+
+            } catch (error) {
+                errorDiv.textContent = '✗ Error al buscar: ' + error.message;
+                errorDiv.style.display = 'block';
+            }
+        }
+
+        function viewHistoriaDetail(index) {
+            const forms = JSON.parse(localStorage.getItem('savedForms') || '[]');
+            const form = forms[index];
+            
+            // Create a detailed view in a new window or modal
+            const detailWindow = window.open('', 'Historia_' + form.numeroDocumento, 'width=1000,height=800');
+            const html = generateHistoriaHTML(form);
+            detailWindow.document.write(html);
+            detailWindow.document.close();
+        }
+
+        function downloadHistoria(index) {
+            const forms = JSON.parse(localStorage.getItem('savedForms') || '[]');
+            const form = forms[index];
+            
+            const contenido = generateHistoriaText(form);
+            const blob = new Blob([contenido], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Historia_${form.numeroDocumento}_${new Date().toISOString().split('T')[0]}.txt`;
+            link.click();
+            URL.revokeObjectURL(url);
+            
+            alert('✓ Historia descargada correctamente');
+        }
+
+        function generateHistoriaHTML(form) {
+            const fecha = new Date(form.timestamp).toLocaleString('es-CO');
+            const html = `
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <meta charset="UTF-8">
+                <title>Historia Clínica</title>
+                <style>
+                    body { font-family: Arial, sans-serif; padding: 20px; line-height: 1.6; }
+                    h1, h2, h3 { color: #003d82; }
+                    .header { text-align: center; border-bottom: 2px solid #003d82; padding-bottom: 15px; margin-bottom: 20px; }
+                    .section { margin-bottom: 20px; }
+                    .field { margin-bottom: 10px; }
+                    .label { font-weight: bold; color: #333; }
+                    .value { color: #666; }
+                </style>
+            </head>
+            <body>
+                <div class="header">
+                    <h1>AMBULANCIAS ORIENTE SAS</h1>
+                    <h2>HISTORIA CLÍNICA</h2>
+                </div>
+                <div class="section">
+                    <h3>Datos del Paciente</h3>
+                    <div class="field"><span class="label">Nombre:</span> <span class="value">${form.nombrePaciente || 'N/A'}</span></div>
+                    <div class="field"><span class="label">Documento:</span> <span class="value">${form.numeroDocumento || 'N/A'}</span></div>
+                    <div class="field"><span class="label">Edad:</span> <span class="value">${form.edadPaciente || 'N/A'} años</span></div>
+                    <div class="field"><span class="label">Género:</span> <span class="value">${form.generoPaciente || 'N/A'}</span></div>
+                    <div class="field"><span class="label">Teléfono:</span> <span class="value">${form.telefonoPaciente || 'N/A'}</span></div>
+                </div>
+                <div class="section">
+                    <h3>Atención Prehospitalaria</h3>
+                    <div class="field"><span class="label">Motivo de Consulta:</span> <span class="value">${form.motivoConsulta || 'N/A'}</span></div>
+                    <div class="field"><span class="label">Hallazgos Clínicos:</span> <span class="value">${form.hallazgosClinico || 'N/A'}</span></div>
+                    <div class="field"><span class="label">Institución Destino:</span> <span class="value">${form.institucionDestino || 'N/A'}</span></div>
+                    <div class="field"><span class="label">Observaciones:</span> <span class="value">${form.observaciones || 'N/A'}</span></div>
+                </div>
+                <div class="section">
+                    <h3>Información de Registro</h3>
+                    <div class="field"><span class="label">Fecha y Hora:</span> <span class="value">${fecha}</span></div>
+                    <div class="field"><span class="label">Usuario:</span> <span class="value">${form.usuario || 'N/A'}</span></div>
+                </div>
+            </body>
+            </html>
+            `;
+            return html;
+        }
+
+        function generateHistoriaText(form) {
+            const fecha = new Date(form.timestamp).toLocaleString('es-CO');
+            const texto = `
+AMBULANCIAS ORIENTE SAS
+HISTORIA CLÍNICA
+
+================================================================================
+DATOS DEL PACIENTE
+================================================================================
+Nombre del Paciente: ${form.nombrePaciente || 'N/A'}
+Número de Documento: ${form.numeroDocumento || 'N/A'}
+Edad: ${form.edadPaciente || 'N/A'} años
+Género: ${form.generoPaciente || 'N/A'}
+Teléfono: ${form.telefonoPaciente || 'N/A'}
+
+================================================================================
+ATENCIÓN PREHOSPITALARIA
+================================================================================
+Motivo de Consulta: ${form.motivoConsulta || 'N/A'}
+
+Hallazgos Clínicos:
+${form.hallazgosClinico || 'N/A'}
+
+Institución de Destino: ${form.institucionDestino || 'N/A'}
+
+Observaciones:
+${form.observaciones || 'N/A'}
+
+================================================================================
+INFORMACIÓN DE REGISTRO
+================================================================================
+Fecha y Hora: ${fecha}
+Usuario que Registró: ${form.usuario || 'N/A'}
+
+Documento generado automáticamente por Sistema de Ambulancias Oriente
+            `;
+            return texto;
         }
     </script>
 </body>
