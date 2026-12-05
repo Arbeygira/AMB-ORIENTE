@@ -1,0 +1,92 @@
+╔════════════════════════════════════════════════════════════════════════════════╗
+║                     ESTADO DE CONEXIÓN A MONGODB                              ║
+╚════════════════════════════════════════════════════════════════════════════════╝
+
+ESTADO ACTUAL: ⚠️ NO CONECTADO A MONGODB (Error DNS)
+════════════════════════════════════════════════════════════════════════════════
+
+Error Detectado:
+   querySrv ECONNREFUSED _mongodb._tcp.amb-oriente.ab5xbpq.mongodb.net
+   
+Causa Probable:
+   1. Problema de conexión de red / Internet
+   2. Firewall bloqueando conexión a MongoDB Atlas
+   3. Credenciales incorrectas
+   4. Cluster de MongoDB no existe o está pausado
+
+════════════════════════════════════════════════════════════════════════════════
+SOLUCIÓN ACTUAL: MODO LOCALSTORAGE
+════════════════════════════════════════════════════════════════════════════════
+
+El sistema está funcionando correctamente usando:
+   ✓ localStorage (Navegador web)
+   ✓ Datos guardados localmente en cada navegador
+
+Datos Guardados:
+   - Usuarios registrados
+   - Historias clínicas
+   - Formularios de atención
+   - Información de sesión
+
+════════════════════════════════════════════════════════════════════════════════
+CARACTERÍSTICAS DISPONIBLES:
+════════════════════════════════════════════════════════════════════════════════
+
+✓ Login de usuarios (sin servidor)
+✓ Crear historias clínicas
+✓ Búsqueda por documento del paciente
+✓ Ver detalles de historias
+✓ Descargar historias en TXT/HTML
+✓ Panel de administración
+✓ Gestión de usuarios
+✓ Respaldos y exportación de datos
+
+════════════════════════════════════════════════════════════════════════════════
+PARA CONECTAR A MONGODB:
+════════════════════════════════════════════════════════════════════════════════
+
+Pasos:
+1. Verificar que tengas acceso a Internet
+2. Verificar que MongoDB Atlas esté disponible
+3. Revisar credenciales en backend/.env
+4. Reiniciar el servidor backend
+
+Comando para reiniciar:
+   cd backend
+   node server.js
+
+Detalles de Conexión:
+   - Host: amb-oriente.ab5xbpq.mongodb.net
+   - Usuario: ambulancias
+   - Base de Datos: ambulancias_oriente
+   - Protocolo: mongodb+srv://
+
+════════════════════════════════════════════════════════════════════════════════
+API ENDPOINTS DISPONIBLES:
+════════════════════════════════════════════════════════════════════════════════
+
+   ✓ GET  /api/health                          - Estado del servidor
+   ✓ POST /api/auth/login                      - Autenticación
+   ✓ GET  /api/usuarios                        - Listar usuarios
+   ✓ POST /api/usuarios                        - Crear usuario
+   ✓ GET  /api/formatos                        - Listar formularios
+   ✓ POST /api/formatos                        - Guardar formulario
+   ✓ GET  /api/historia-clinica                - Listar historias
+   ✓ POST /api/historia-clinica                - Guardar historia
+   ✓ GET  /api/historia-clinica/paciente/:doc  - Buscar por documento
+
+════════════════════════════════════════════════════════════════════════════════
+DATOS SINCRONIZACIÓN:
+════════════════════════════════════════════════════════════════════════════════
+
+Cuando se restaure la conexión a MongoDB, los datos se sincronizarán
+automáticamente. Mientras tanto, todos los datos se guardan localmente.
+
+Ubicación de datos:
+   - Archivo: c:\Users\arbey\Desktop\AMBULACIAS ORIENTE SAS
+   - Storage: localStorage del navegador (Chrome, Firefox, etc.)
+   - Acceso: Descargar/Exportar desde Panel Admin
+
+════════════════════════════════════════════════════════════════════════════════
+REPORTE GENERADO: 2026-12-05 13:24:20
+════════════════════════════════════════════════════════════════════════════════
