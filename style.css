@@ -376,6 +376,7 @@ body {
     .form-header {
         flex-direction: column;
         gap: 15px;
+        padding: 15px;
     }
 
     .header-content {
@@ -388,11 +389,17 @@ body {
     }
 
     .btn-logout {
-        width: 100%;
+        width: auto;
+        min-width: 100px;
     }
 
     .form-section {
         padding: 15px;
+        margin-bottom: 15px;
+    }
+
+    .form-section h2 {
+        font-size: 16px;
     }
 
     .form-actions {
@@ -403,6 +410,208 @@ body {
     .btn-reset,
     .btn-print {
         width: 100%;
+    }
+
+    .form-container {
+        padding: 10px;
+    }
+
+    .menu-container {
+        padding: 10px;
+    }
+
+    .menu-content {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .menu-card {
+        padding: 20px;
+    }
+
+    .menu-header {
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+
+    .menu-header h1 {
+        font-size: 24px;
+    }
+
+    .user-info {
+        font-size: 12px;
+        padding: 8px 12px;
+    }
+
+    .role-badge {
+        font-size: 10px;
+        padding: 4px 8px;
+    }
+}
+
+@media (max-width: 480px) {
+    .form-header {
+        flex-direction: column;
+        padding: 10px;
+    }
+
+    .header-content {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .form-logo {
+        max-width: 60px;
+    }
+
+    .header-text h1 {
+        font-size: 16px;
+    }
+
+    .header-text p {
+        font-size: 11px;
+    }
+
+    .header-info {
+        text-align: left;
+        font-size: 10px;
+    }
+
+    .header-info p {
+        margin: 2px 0;
+    }
+
+    .btn-logout {
+        padding: 6px 12px;
+        font-size: 11px;
+    }
+
+    .form-section {
+        padding: 10px;
+        margin-bottom: 10px;
+    }
+
+    .form-section h2 {
+        font-size: 14px;
+        padding-bottom: 8px;
+        margin-bottom: 12px;
+    }
+
+    .form-row {
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .form-group label {
+        font-size: 12px;
+        margin-bottom: 4px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        font-size: 12px;
+        padding: 8px;
+    }
+
+    .form-actions {
+        padding: 15px;
+        gap: 8px;
+    }
+
+    .btn-submit,
+    .btn-reset,
+    .btn-print {
+        padding: 10px 15px;
+        font-size: 12px;
+    }
+
+    .signature-section {
+        gap: 20px;
+    }
+
+    .signature-line {
+        height: 40px;
+    }
+
+    .signature-label {
+        font-size: 11px;
+    }
+
+    .menu-header {
+        padding: 15px;
+        margin-bottom: 15px;
+    }
+
+    .menu-header h1 {
+        font-size: 20px;
+    }
+
+    .menu-card {
+        padding: 15px;
+    }
+
+    .menu-card h2 {
+        font-size: 18px;
+    }
+
+    .menu-card p {
+        font-size: 12px;
+    }
+
+    .menu-card a {
+        padding: 10px 20px;
+        font-size: 12px;
+    }
+
+    .menu-card-icon {
+        font-size: 36px;
+    }
+
+    .menu-footer {
+        padding: 10px;
+    }
+
+    .menu-footer a {
+        padding: 8px 15px;
+        font-size: 12px;
+    }
+
+    .user-info {
+        font-size: 11px;
+        padding: 6px 10px;
+    }
+
+    .role-badge {
+        font-size: 9px;
+        padding: 3px 6px;
+        margin-left: 5px;
+    }
+}
+
+@media (max-width: 360px) {
+    .form-header {
+        padding: 8px;
+    }
+
+    .form-container {
+        padding: 5px;
+    }
+
+    .form-section {
+        padding: 8px;
+    }
+
+    .btn-logout,
+    .btn-submit {
+        padding: 8px 10px;
+        font-size: 10px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        font-size: 11px;
     }
 }
 
