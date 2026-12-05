@@ -1,6 +1,6 @@
 // ========== CONFIGURACIÓN SUPABASE ==========
 const SUPABASE_URL = 'https://jkkapsbuxxabqphptsce.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Impra2Fwc2J1eHhhYnFwaHB0c2NlIiwicm9sZSI6ImFub24iLCJpYXQiOjE2OTQ3NzM2NjksImV4cCI6MjAwNzM3MzY2OX0.4A8VHd-QRvDvNQSGLhXS9MKJo_QO-wWWnLXeNlqvRR0';
+const SUPABASE_ANON_KEY = 'sb_publishable_YwVFJkprHawbdDbOZe7yqA_3kaiB4wh';
 
 // Cliente Supabase
 class SupabaseClient {
