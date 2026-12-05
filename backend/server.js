@@ -30,20 +30,22 @@ app.use(bodyParser.urlencoded({ extended: true }));
 let supabaseConnected = false;
 
 // Test Supabase Connection
-supabase.from('usuarios').select('count()', { count: 'exact', head: true })
-    .then(({ error }) => {
-        if (error) {
+setTimeout(() => {
+    supabase.from('usuarios').select('*', { count: 'exact', head: true })
+        .then(({ data, count, error }) => {
+            if (error) {
+                supabaseConnected = false;
+                console.error('✗ Error conectando a Supabase:', error.message);
+            } else {
+                supabaseConnected = true;
+                console.log('✓ Conectado a Supabase - ' + count + ' usuarios encontrados');
+            }
+        })
+        .catch(err => {
             supabaseConnected = false;
-            console.error('✗ Error conectando a Supabase:', error.message);
-        } else {
-            supabaseConnected = true;
-            console.log('✓ Conectado a Supabase');
-        }
-    })
-    .catch(err => {
-        supabaseConnected = false;
-        console.error('✗ Error verificando Supabase:', err.message);
-    });
+            console.error('✗ Error verificando Supabase:', err.message);
+        });
+}, 1000);
 
 // Middleware: Verificar JWT
 const verifyToken = (req, res, next) => {
@@ -80,6 +82,8 @@ app.post('/api/auth/login', async (req, res) => {
     try {
         const { username, password } = req.body;
         
+        console.log('\n🔑 LOGIN ATTEMPT:', username);
+        
         if (!username || !password) {
             return res.status(400).json({
                 success: false,
@@ -88,35 +92,56 @@ app.post('/api/auth/login', async (req, res) => {
         }
         
         // Search user in Supabase
+        console.log('📍 Buscando usuario en Supabase...');
         const { data: users, error } = await supabase
             .from('usuarios')
             .select('*')
             .eq('username', username)
             .single();
         
-        if (error || !users) {
+        if (error) {
+            console.error('❌ Error en query Supabase:', error.message, error.code);
             return res.status(401).json({
                 success: false,
                 error: 'Usuario o contraseña incorrectos'
             });
         }
         
-        // Verify password
+        if (!users) {
+            console.log('❌ Usuario no encontrado:', username);
+            return res.status(401).json({
+                success: false,
+                error: 'Usuario o contraseña incorrectos'
+            });
+        }
+        
+        console.log('✓ Usuario encontrado:', username);
+        console.log('  - ID:', users.id);
+        console.log('  - Role:', users.role);
+        console.log('  - Password stored:', users.password ? users.password.substring(0, 20) + '...' : 'NO');
+        
+        // Verify password - compare directly since password is already hashed
+        console.log('🔐 Verificando contraseña...');
         const passwordValid = await bcryptjs.compare(password, users.password);
         
+        console.log('  - Password válida:', passwordValid);
+        
         if (!passwordValid) {
+            console.log('❌ Contraseña inválida para:', username);
             return res.status(401).json({
                 success: false,
                 error: 'Usuario o contraseña incorrectos'
             });
         }
+        
+        console.log('✓ Contraseña verificada correctamente');
         
         // Generate JWT
         const token = jwt.sign(
             { 
                 id: users.id,
                 username: users.username,
-                fullName: users.full_name,
+                fullName: users.full_name || users.fullName || '',
                 role: users.role
             },
             JWT_SECRET,
@@ -126,8 +151,9 @@ app.post('/api/auth/login', async (req, res) => {
         // Update last login
         await supabase
             .from('usuarios')
-            .update({ last_login: new Date().toISOString() })
-            .eq('id', users.id);
+            .update({ createdAt: new Date().toISOString() })
+            .eq('id', users.id)
+            .catch(err => console.log('Update timestamp error (non-critical):', err.message));
         
         res.json({
             success: true,
@@ -135,7 +161,7 @@ app.post('/api/auth/login', async (req, res) => {
             user: {
                 id: users.id,
                 username: users.username,
-                fullName: users.full_name,
+                fullName: users.fullName || users.full_name || '',
                 role: users.role
             }
         });
