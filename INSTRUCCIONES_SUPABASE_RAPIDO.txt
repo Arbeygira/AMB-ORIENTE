@@ -1,0 +1,275 @@
+╔════════════════════════════════════════════════════════════════════════════════╗
+║                                                                                ║
+║            CONFIGURACIÓN DE SUPABASE - GUÍA RÁPIDA                            ║
+║                                                                                ║
+╚════════════════════════════════════════════════════════════════════════════════╝
+
+✅ PASO 1: ACCEDER A SUPABASE
+════════════════════════════════════════════════════════════════════════════════
+
+1. Abre tu navegador y ve a:
+   https://app.supabase.com
+
+2. Inicia sesión con tu cuenta de Supabase
+
+3. Selecciona tu proyecto "amb-oriente"
+
+
+✅ PASO 2: EJECUTAR EL SCRIPT SQL
+════════════════════════════════════════════════════════════════════════════════
+
+1. En la barra lateral izquierda, haz clic en: "SQL Editor"
+
+2. Haz clic en el botón azul: "New Query" o "New SQL"
+
+3. Se abrirá un editor de texto vacío
+
+4. COPIA TODO ESTO Y PÉGALO EN EL EDITOR:
+   ──────────────────────────────────────────────────────────────────────────────
+
+-- ============================================================================
+-- AMBULANCIAS ORIENTE SAS - CONFIGURACIÓN INICIAL DE BASE DE DATOS
+-- Base de Datos: Supabase PostgreSQL
+-- ============================================================================
+
+-- TABLA DE USUARIOS
+CREATE TABLE IF NOT EXISTS usuarios (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    username VARCHAR(255) UNIQUE NOT NULL,
+    full_name VARCHAR(255) NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    role VARCHAR(50) NOT NULL DEFAULT 'Paramedico',
+    email VARCHAR(255),
+    phone VARCHAR(20),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE,
+    last_login TIMESTAMP WITH TIME ZONE,
+    created_by VARCHAR(255),
+    is_active BOOLEAN DEFAULT TRUE
+);
+
+CREATE INDEX IF NOT EXISTS idx_usuarios_username ON usuarios(username);
+CREATE INDEX IF NOT EXISTS idx_usuarios_created_at ON usuarios(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_usuarios_role ON usuarios(role);
+
+-- TABLA DE FORMULARIOS
+CREATE TABLE IF NOT EXISTS formatos (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    numero_documento VARCHAR(50) NOT NULL,
+    nombre_paciente VARCHAR(255) NOT NULL,
+    apellido_paciente VARCHAR(255),
+    edad INT,
+    genero VARCHAR(20),
+    telefono_paciente VARCHAR(20),
+    domicilio_paciente TEXT,
+    motivo_consulta TEXT NOT NULL,
+    hallazgos_clinico TEXT,
+    institucion_destino VARCHAR(255),
+    observaciones TEXT,
+    usuario VARCHAR(255),
+    user_id UUID REFERENCES usuarios(id) ON DELETE SET NULL,
+    created_by VARCHAR(255),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE,
+    timestamp TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_formatos_documento ON formatos(numero_documento);
+CREATE INDEX IF NOT EXISTS idx_formatos_created_at ON formatos(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_formatos_user_id ON formatos(user_id);
+
+-- TABLA DE HISTORIAS CLÍNICAS
+CREATE TABLE IF NOT EXISTS historia_clinica (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    tipo_documento VARCHAR(20),
+    numero_documento VARCHAR(50) NOT NULL,
+    nombre_paciente VARCHAR(255) NOT NULL,
+    apellido_paciente VARCHAR(255),
+    fecha_nacimiento DATE,
+    edad_paciente INT,
+    sexo VARCHAR(20),
+    generoPaciente VARCHAR(20),
+    telefono_contacto VARCHAR(20),
+    domicilio_paciente TEXT,
+    fecha_atencion DATE,
+    hora_atencion TIME,
+    lugar_atencion TEXT,
+    tipo_atencion VARCHAR(100),
+    motivo_consulta TEXT,
+    descripcion_incidente TEXT,
+    frecuencia_cardiaca INT,
+    frecuencia_respiratoria INT,
+    presion_arterial VARCHAR(20),
+    temperatura DECIMAL(5,2),
+    saturacion_oxigeno INT,
+    glucemia INT,
+    examen_fisico TEXT,
+    procedimientos_realizados TEXT,
+    medicamentos_administrados TEXT,
+    destino_final VARCHAR(255),
+    nombre_institucion VARCHAR(255),
+    nombre_paramedico VARCHAR(255),
+    cedula_paramedico VARCHAR(50),
+    nombre_medico VARCHAR(255),
+    cedula_medico VARCHAR(50),
+    numero_ambulancia VARCHAR(50),
+    placa VARCHAR(20),
+    observaciones_adicionales TEXT,
+    hallazgosClinico TEXT,
+    institucionDestino VARCHAR(255),
+    user_id UUID REFERENCES usuarios(id) ON DELETE SET NULL,
+    created_by VARCHAR(255),
+    usuario VARCHAR(255),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE,
+    timestamp TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_historia_documento ON historia_clinica(numero_documento);
+CREATE INDEX IF NOT EXISTS idx_historia_created_at ON historia_clinica(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_historia_user_id ON historia_clinica(user_id);
+CREATE INDEX IF NOT EXISTS idx_historia_fecha ON historia_clinica(fecha_atencion);
+
+-- INSERTAR USUARIO ADMIN
+INSERT INTO usuarios (
+    username, 
+    full_name, 
+    password, 
+    role, 
+    email, 
+    phone, 
+    created_by,
+    is_active
+) VALUES (
+    'admin',
+    'Administrador Principal',
+    '$2a$10$ZIEomTI2KvP2h6RsgKgXN.KnKXWPtOqd7ylPpFSKT4D.hR1TMyGPW',
+    'Administrador',
+    'admin@ambulanciasOriente.com',
+    '+57 300 000 0000',
+    'SYSTEM',
+    TRUE
+) ON CONFLICT (username) DO NOTHING;
+
+-- VERIFICACIÓN
+SELECT 'Tablas creadas exitosamente' as resultado;
+SELECT COUNT(*) as total_usuarios FROM usuarios;
+
+   ──────────────────────────────────────────────────────────────────────────────
+
+5. Presiona el botón azul: "RUN" (Ejecutar)
+
+6. Espera unos segundos. Verás un mensaje de éxito como:
+   ✓ Tablas creadas exitosamente
+   ✓ total_usuarios: 1
+
+
+✅ PASO 3: VERIFICAR TABLAS
+════════════════════════════════════════════════════════════════════════════════
+
+1. En la barra lateral, haz clic en: "Table Editor"
+
+2. Deberías ver las 3 tablas creadas:
+   ✓ usuarios
+   ✓ formatos
+   ✓ historia_clinica
+
+3. Haz clic en la tabla "usuarios"
+
+4. Verás el usuario admin creado:
+   • username: admin
+   • full_name: Administrador Principal
+   • role: Administrador
+   • email: admin@ambulanciasOriente.com
+
+
+✅ PASO 4: PROBAR EL SISTEMA
+════════════════════════════════════════════════════════════════════════════════
+
+Abre tu navegador:
+
+1. Backend API:
+   http://localhost:3000/api/health
+   
+   Deberías ver:
+   {
+     "success": true,
+     "status": "API funcionando correctamente",
+     "database": "Supabase conectado",
+     "timestamp": "...",
+     "version": "1.0.0"
+   }
+
+2. Frontend (si está corriendo):
+   http://localhost:8000/
+   
+   • Ingresa con:
+     - Usuario: admin
+     - Contraseña: Admin@2024
+   • Deberías entrar al panel de control
+
+
+✅ PASO 5: CREAR MÁS USUARIOS
+════════════════════════════════════════════════════════════════════════════════
+
+Una vez que estés dentro como admin:
+
+1. Ve al Panel de Administración
+
+2. Ve a la pestaña: "Crear Usuario"
+
+3. Crea nuevos usuarios con roles:
+   • Administrador
+   • Medico
+   • Paramedico
+   • Conductor
+
+4. Cada usuario puede tener su propia contraseña
+
+
+════════════════════════════════════════════════════════════════════════════════
+CREDENCIALES ADMIN
+════════════════════════════════════════════════════════════════════════════════
+
+Usuario: admin
+Contraseña: Admin@2024
+
+⚠️  IMPORTANTE:
+   • Esta contraseña es TEMPORAL
+   • Cámbiala después de la primera sesión
+   • No la compartas
+   • En producción, usa contraseñas más seguras
+
+
+════════════════════════════════════════════════════════════════════════════════
+SI ALGO NO FUNCIONA
+════════════════════════════════════════════════════════════════════════════════
+
+1. Las tablas no aparecen:
+   → Recarga la página (F5)
+   → Ve a Table Editor nuevamente
+
+2. Error al ejecutar SQL:
+   → Copia el script línea por línea
+   → Busca cualquier mensaje de error en rojo
+   → Verifica que no haya caracteres especiales rotos
+
+3. No puedo ingresar con admin:
+   → Verifica que la tabla usuarios tiene registros
+   → Verifica que el backend está corriendo (npm start)
+   → Revisa la consola del navegador (F12) para errores
+
+4. Base de datos vacía:
+   → El script SQL está en: backend/setup.sql
+   → Ejecuta nuevamente el SQL en Supabase SQL Editor
+
+
+════════════════════════════════════════════════════════════════════════════════
+CONTACTO Y SOPORTE
+════════════════════════════════════════════════════════════════════════════════
+
+Proyecto: Ambulancias Oriente SAS
+GitHub: https://github.com/Arbeygira/AMB-ORIENTE
+Supabase: https://jkkapsbuxxabqphptsce.supabase.co
+
+════════════════════════════════════════════════════════════════════════════════
