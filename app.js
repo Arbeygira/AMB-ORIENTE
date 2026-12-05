@@ -1,18 +1,96 @@
-// API Configuration
-const API_BASE = 'http://localhost:3000/api';
-const USE_MONGODB = true; // Cambiar a true para usar MongoDB backend
+// ========== CONFIGURACIÓN SUPABASE ==========
+const SUPABASE_URL = 'https://jkkapsbuxxabqphptsce.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Impra2Fwc2J1eHhhYnFwaHB0c2NlIiwicm9sZSI6ImFub24iLCJpYXQiOjE2OTQ3NzM2NjksImV4cCI6MjAwNzM3MzY2OX0.4A8VHd-QRvDvNQSGLhXS9MKJo_QO-wWWnLXeNlqvRR0';
+
+// Cliente Supabase
+class SupabaseClient {
+    constructor(url, anonKey) {
+        this.url = url;
+        this.anonKey = anonKey;
+        this.headers = {
+            'Content-Type': 'application/json',
+            'apikey': anonKey,
+            'Authorization': `Bearer ${anonKey}`
+        };
+    }
+
+    async query(table, method = 'GET', body = null, filters = {}) {
+        let url = `${this.url}/rest/v1/${table}`;
+        
+        // Add filters
+        const filterKeys = Object.keys(filters);
+        if (filterKeys.length > 0 && method === 'GET') {
+            const params = filterKeys.map(key => {
+                const value = filters[key];
+                return `${key}=eq.${encodeURIComponent(value)}`;
+            }).join('&');
+            url += '?' + params;
+        }
+
+        const options = {
+            method,
+            headers: this.headers
+        };
+
+        if (body) {
+            options.body = JSON.stringify(body);
+        }
+
+        const response = await fetch(url, options);
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || `Error: ${response.status}`);
+        }
+
+        return data;
+    }
+
+    async select(table, filters = {}) {
+        return this.query(table, 'GET', null, filters);
+    }
+
+    async insert(table, body) {
+        return this.query(table, 'POST', body);
+    }
+
+    async update(table, body, filters = {}) {
+        let url = `${this.url}/rest/v1/${table}`;
+        
+        const filterKeys = Object.keys(filters);
+        if (filterKeys.length > 0) {
+            const params = filterKeys.map(key => `${key}=eq.${encodeURIComponent(filters[key])}`).join('&');
+            url += '?' + params;
+        }
+
+        const response = await fetch(url, {
+            method: 'PATCH',
+            headers: this.headers,
+            body: JSON.stringify(body)
+        });
+
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.message || `Error: ${response.status}`);
+        }
+
+        return await response.json();
+    }
+}
+
+const supabase = new SupabaseClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 // Check if user is logged in
 function checkAuth() {
     const token = localStorage.getItem('token');
     const currentPage = window.location.pathname.split('/').pop() || 'index.html';
     
-    if (!token && (currentPage === 'form.html' || currentPage === 'admin.html')) {
+    if (!token && (currentPage === 'form.html' || currentPage === 'admin.html' || currentPage === 'dashboard.html' || currentPage === 'reporte.html')) {
         window.location.href = 'index_login.html';
     }
     
     if (token && currentPage === 'index_login.html') {
-        window.location.href = 'form.html';
+        window.location.href = 'menu.html';
     }
 }
 
@@ -20,7 +98,6 @@ function checkAuth() {
 document.addEventListener('DOMContentLoaded', function() {
     checkAuth();
     
-    // Handle login form
     const loginForm = document.getElementById('loginForm');
     if (loginForm) {
         loginForm.addEventListener('submit', async function(e) {
@@ -29,7 +106,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     
-    // Handle medical form
     const medicalForm = document.getElementById('medicalForm');
     if (medicalForm) {
         setupFormHandlers();
@@ -41,7 +117,6 @@ async function handleLogin() {
     const password = document.getElementById('password').value;
     const errorDiv = document.getElementById('loginError');
     
-    // Reset error message
     errorDiv.style.display = 'none';
     errorDiv.textContent = '';
     
@@ -49,96 +124,54 @@ async function handleLogin() {
         if (!username || !password) {
             throw new Error('Por favor ingrese usuario y contraseña');
         }
+
+        console.log('🔍 Buscando usuario:', username);
         
-        // Try MongoDB backend first
-        try {
-            const response = await fetch(`${API_BASE}/auth/login`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ username, password })
-            });
-            
-            if (!response.ok) {
-                const error = await response.json();
-                throw new Error(error.message || 'Usuario o contraseña incorrectos');
-            }
-            
-            const result = await response.json();
-            
-            if (!result.success || !result.token) {
-                throw new Error('Respuesta inválida del servidor');
-            }
-            
-            // Store token and user info
-            localStorage.setItem('token', result.token);
-            localStorage.setItem('user', JSON.stringify(result.user));
-            localStorage.setItem('currentUser', JSON.stringify(result.user)); // Para permissions.js
-            
-            console.log('✓ Login exitoso con MongoDB backend');
-            
-            // Redirect to menu
-            setTimeout(() => {
-                window.location.href = 'menu.html';
-            }, 500);
-            
-        } catch (backendError) {
-            console.warn('Backend no disponible, intentando con localStorage local', backendError);
-            
-            // Fallback: Use localStorage
-            const users = JSON.parse(localStorage.getItem('users') || '[]');
-            
-            if (users.length === 0) {
-                throw new Error('No hay conexión con el servidor. Use admin.html para crear usuarios locales.');
-            }
-            
-            // Find user
-            const user = users.find(u => u.username === username);
-            
-            if (!user) {
-                throw new Error('Usuario o contraseña incorrectos');
-            }
-            
-            // Verify password
-            const storedPassword = atob(user.password);
-            if (storedPassword !== password) {
-                throw new Error('Usuario o contraseña incorrectos');
-            }
-            
-            // Create session
-            const session = {
-                id: user.id,
-                username: user.username,
-                fullName: user.fullName,
-                role: user.role,
-                timestamp: new Date().toISOString(),
-                isLocal: true
-            };
-            
-            // Store token and user info
-            const token = btoa(JSON.stringify(session) + ':' + Date.now());
-            localStorage.setItem('token', token);
-            localStorage.setItem('user', JSON.stringify(session));
-            localStorage.setItem('currentUser', JSON.stringify(session)); // Para permissions.js
-            
-            // Update last login
-            user.lastLogin = new Date().toISOString();
-            users[users.findIndex(u => u.id === user.id)] = user;
-            localStorage.setItem('users', JSON.stringify(users));
-            
-            console.log('✓ Login exitoso con localStorage local');
-            
-            // Redirect to menu
-            setTimeout(() => {
-                window.location.href = 'menu.html';
-            }, 500);
+        // Query Supabase directly
+        const users = await supabase.select('usuarios', { username });
+        
+        if (!users || users.length === 0) {
+            console.log('❌ Usuario no encontrado');
+            throw new Error('Usuario o contraseña incorrectos');
         }
+        
+        const user = users[0];
+        console.log('✓ Usuario encontrado');
+        
+        // Verificar contraseña (simple comparison - en producción usar bcrypt)
+        if (user.password !== password) {
+            console.log('❌ Contraseña incorrecta');
+            throw new Error('Usuario o contraseña incorrectos');
+        }
+        
+        console.log('✓ Contraseña válida');
+        
+        // Create session
+        const session = {
+            id: user.id,
+            username: user.username,
+            fullName: user.full_name || user.fullName || username,
+            role: user.role || 'Usuario',
+            timestamp: new Date().toISOString(),
+            email: user.email || ''
+        };
+        
+        // Store token
+        const token = btoa(JSON.stringify(session) + ':' + Date.now());
+        localStorage.setItem('token', token);
+        localStorage.setItem('user', JSON.stringify(session));
+        localStorage.setItem('currentUser', JSON.stringify(session));
+        
+        console.log('✓ Login exitoso - Rol:', session.role);
+        
+        setTimeout(() => {
+            window.location.href = 'menu.html';
+        }, 500);
         
     } catch (error) {
         errorDiv.style.display = 'block';
         errorDiv.textContent = error.message;
-        console.error('Login error:', error);
+        console.error('❌ Login error:', error);
     }
 }
 
@@ -218,55 +251,44 @@ async function saveFormData() {
         
         // Add metadata
         const user = JSON.parse(localStorage.getItem('user') || '{}');
-        data.userId = user.id;
+        data.user_id = user.id;
         data.username = user.username;
-        data.timestamp = new Date().toISOString();
+        data.created_at = new Date().toISOString();
         
-        // Save to localStorage as backup first
-        const savedForms = JSON.parse(localStorage.getItem('savedForms') || '[]');
-        savedForms.push(data);
-        localStorage.setItem('savedForms', JSON.stringify(savedForms));
-        
-        // Try to send to MongoDB backend
+        // Save to Supabase
         try {
-            const token = localStorage.getItem('token');
-            const response = await fetch(`${API_BASE}/formatos`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                },
-                body: JSON.stringify(data)
-            });
+            console.log('💾 Guardando en Supabase...');
+            const result = await supabase.insert('atenciones', data);
             
-            if (!response.ok) {
-                const error = await response.json();
-                console.warn('API error:', error);
-                throw new Error(error.message || 'Error al guardar en servidor');
-            }
+            console.log('✓ Guardado en Supabase:', result);
             
-            const result = await response.json();
-            console.log('✓ Formato guardado en MongoDB:', result);
-            
-            // Show success message - with MongoDB confirmation
+            // Show success message
             successDiv.style.display = 'block';
-            successDiv.textContent = `✓ Formato guardado en servidor MongoDB el ${new Date().toLocaleString('es-CO')}`;
+            successDiv.textContent = `✓ Formato guardado correctamente el ${new Date().toLocaleString('es-CO')}`;
             successDiv.className = 'success-message';
             
-        } catch (apiError) {
-            // Fallback: Use localStorage only
-            console.warn('⚠ Backend no disponible, formato guardado localmente:', apiError.message);
+            // Clear form
+            setTimeout(() => {
+                medicalForm.reset();
+                setupFormHandlers();
+                successDiv.style.display = 'none';
+            }, 2000);
             
-            // Show success message - local only
+        } catch (supabaseError) {
+            console.error('❌ Error Supabase:', supabaseError);
+            
+            // Fallback: Save locally
+            const savedForms = JSON.parse(localStorage.getItem('savedForms') || '[]');
+            savedForms.push(data);
+            localStorage.setItem('savedForms', JSON.stringify(savedForms));
+            
             successDiv.style.display = 'block';
-            successDiv.textContent = `✓ Formato guardado localmente el ${new Date().toLocaleString('es-CO')}. Total: ${savedForms.length} formato(s).`;
+            successDiv.textContent = `⚠ Formato guardado localmente. ${savedForms.length} pendiente(s) de sincronizar.`;
             successDiv.className = 'success-message-local';
         }
         
-        // Scroll to success message
         successDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         
-        // Clear message after 5 seconds
         setTimeout(() => {
             successDiv.style.display = 'none';
         }, 5000);

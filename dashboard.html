@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard - Ambulancias Oriente</title>
     <link rel="stylesheet" href="style.css">
-    <script src="permissions.js"></script>
     <style>
         .dashboard-container {
             max-width: 1200px;
@@ -22,6 +21,8 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
         }
 
         .dashboard-header h1 {
@@ -29,7 +30,13 @@
             font-size: 28px;
         }
 
-        .dashboard-header .btn-volver {
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-volver {
             background-color: rgba(255, 255, 255, 0.2);
             color: var(--white);
             border: 1px solid rgba(255, 255, 255, 0.5);
@@ -42,9 +49,23 @@
             display: inline-block;
         }
 
-        .dashboard-header .btn-volver:hover {
+        .btn-volver:hover {
             background-color: rgba(255, 255, 255, 0.3);
-            border-color: rgba(255, 255, 255, 0.8);
+        }
+
+        .btn-logout {
+            background-color: rgba(255, 100, 100, 0.8);
+            color: white;
+            border: 1px solid rgba(255, 100, 100, 1);
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-logout:hover {
+            background-color: rgba(255, 50, 50, 1);
         }
 
         .stats-grid {
@@ -98,30 +119,33 @@
             border: 1px solid var(--border-color);
             border-radius: 8px;
             padding: 20px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
         }
 
         .dashboard-card h3 {
-            color: var(--primary-color);
             margin-top: 0;
-            font-size: 18px;
-            border-bottom: 2px solid var(--secondary-color);
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--primary-color);
             padding-bottom: 10px;
-            margin-bottom: 15px;
         }
 
         .recent-list {
             list-style: none;
             padding: 0;
-            margin: 0;
+            margin: 15px 0;
         }
 
         .recent-item {
-            padding: 12px;
-            border-bottom: 1px solid var(--light-gray);
             display: flex;
             justify-content: space-between;
             align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+            transition: background-color 0.2s;
+        }
+
+        .recent-item:hover {
+            background-color: #f9f9f9;
         }
 
         .recent-item:last-child {
@@ -134,32 +158,23 @@
 
         .recent-name {
             font-weight: bold;
-            color: var(--primary-color);
+            color: #333;
             margin-bottom: 4px;
         }
 
         .recent-detail {
             font-size: 12px;
-            color: #666;
+            color: #999;
         }
 
-        .recent-badge {
-            background-color: var(--secondary-color);
-            color: var(--white);
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-size: 11px;
-            font-weight: bold;
-        }
-
-        .role-badge {
-            display: inline-block;
-            background-color: var(--secondary-color);
+        .recent-badge, .role-badge {
+            background-color: var(--primary-color);
             color: white;
-            padding: 4px 8px;
+            padding: 4px 12px;
             border-radius: 20px;
-            font-size: 11px;
+            font-size: 12px;
             font-weight: bold;
+            white-space: nowrap;
         }
 
         .empty-state {
@@ -170,37 +185,34 @@
 
         .empty-state-icon {
             font-size: 48px;
-            margin-bottom: 15px;
-        }
-
-        .empty-state p {
-            margin: 0;
-            font-size: 14px;
+            margin-bottom: 10px;
         }
 
         .dashboard-actions {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            margin-top: 20px;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
         }
 
         .action-btn {
-            background-color: var(--secondary-color);
-            color: var(--white);
-            border: none;
-            padding: 12px 20px;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 10px 15px;
             border-radius: 4px;
-            cursor: pointer;
-            font-weight: bold;
             text-decoration: none;
-            display: inline-block;
             text-align: center;
-            transition: background-color 0.3s;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: inline-block;
         }
 
         .action-btn:hover {
-            background-color: #005a87;
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
         }
 
         .action-btn.secondary {
@@ -211,50 +223,21 @@
             background-color: #555;
         }
 
-        /* RESPONSIVE */
         @media (max-width: 768px) {
-            .dashboard-container {
-                padding: 10px;
-            }
-
             .dashboard-header {
                 flex-direction: column;
-                gap: 15px;
                 align-items: flex-start;
-                padding: 15px;
             }
 
             .dashboard-header h1 {
                 font-size: 20px;
             }
 
-            .stats-grid {
-                grid-template-columns: 1fr;
-                gap: 15px;
-            }
-
-            .stat-card {
-                padding: 15px;
-            }
-
-            .stat-value {
-                font-size: 24px;
-            }
-
             .dashboard-row {
                 grid-template-columns: 1fr;
             }
 
-            .dashboard-card {
-                padding: 15px;
-            }
-
-            .dashboard-card h3 {
-                font-size: 16px;
-            }
-
             .recent-item {
-                padding: 10px;
                 flex-direction: column;
                 align-items: flex-start;
             }
@@ -297,19 +280,17 @@
 </head>
 <body>
     <div class="dashboard-container">
-        <!-- Header -->
         <div class="dashboard-header">
             <div>
                 <h1>📊 Dashboard</h1>
                 <p style="margin: 5px 0 0 0; opacity: 0.9;">Resumen del Sistema</p>
             </div>
-            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <div class="header-buttons">
                 <a href="menu.html" class="btn-volver">← Volver al Menú</a>
                 <button class="btn-logout" onclick="logout()">Salir</button>
             </div>
         </div>
 
-        <!-- Statistics -->
         <div class="stats-grid">
             <div class="stat-card">
                 <div class="stat-icon">👥</div>
@@ -318,14 +299,8 @@
             </div>
 
             <div class="stat-card">
-                <div class="stat-icon">📋</div>
-                <div class="stat-label">Historias Clínicas</div>
-                <div class="stat-value" id="totalHistories">0</div>
-            </div>
-
-            <div class="stat-card">
                 <div class="stat-icon">📝</div>
-                <div class="stat-label">Formularios</div>
+                <div class="stat-label">Atenciones Registradas</div>
                 <div class="stat-value" id="totalFormatos">0</div>
             </div>
 
@@ -336,23 +311,20 @@
             </div>
         </div>
 
-        <!-- Main Content -->
         <div class="dashboard-row">
-            <!-- Recent Histories -->
             <div class="dashboard-card">
-                <h3>📋 Últimas Historias Clínicas</h3>
-                <ul class="recent-list" id="recentHistories">
+                <h3>📋 Últimas Atenciones</h3>
+                <ul class="recent-list" id="recentRecords">
                     <li class="empty-state">
                         <div class="empty-state-icon">📭</div>
-                        <p>No hay historias aún</p>
+                        <p>Cargando atenciones...</p>
                     </li>
                 </ul>
                 <div class="dashboard-actions">
-                    <a href="historia_clinica.html" class="action-btn">➕ Nueva Historia</a>
+                    <a href="form.html" class="action-btn">➕ Nueva Atención</a>
                 </div>
             </div>
 
-            <!-- User Status -->
             <div class="dashboard-card">
                 <h3>👥 Usuarios Activos</h3>
                 <ul class="recent-list" id="activeUsers">
@@ -362,24 +334,70 @@
                     </li>
                 </ul>
                 <div class="dashboard-actions">
-                    <a href="admin.html" class="action-btn secondary">👨‍💼 Gestionar Usuarios</a>
+                    <a href="admin.html" class="action-btn secondary">⚙️ Gestionar</a>
                 </div>
             </div>
         </div>
 
-        <!-- Quick Actions -->
         <div class="dashboard-card">
             <h3>⚡ Acciones Rápidas</h3>
             <div class="dashboard-actions">
-                <a href="historia_clinica.html" class="action-btn">📝 Nueva Historia Clínica</a>
                 <a href="form.html" class="action-btn">📋 Formulario de Atención</a>
-                <a href="reporte.html" class="action-btn secondary">📊 Ver Reportes</a>
-                <a href="admin.html" class="action-btn secondary">⚙️ Administración</a>
+                <a href="reporte.html" class="action-btn">📊 Ver Reportes</a>
+                <a href="admin.html" class="action-btn secondary">👨‍💼 Administración</a>
+                <a href="menu.html" class="action-btn secondary">🏠 Ir al Menú</a>
             </div>
         </div>
     </div>
 
     <script>
+        // ========== CONFIGURACIÓN SUPABASE ==========
+        const SUPABASE_URL = 'https://jkkapsbuxxabqphptsce.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Impra2Fwc2J1eHhhYnFwaHB0c2NlIiwicm9sZSI6ImFub24iLCJpYXQiOjE2OTQ3NzM2NjksImV4cCI6MjAwNzM3MzY2OX0.4A8VHd-QRvDvNQSGLhXS9MKJo_QO-wWWnLXeNlqvRR0';
+
+        class SupabaseClient {
+            constructor(url, anonKey) {
+                this.url = url;
+                this.anonKey = anonKey;
+                this.headers = {
+                    'Content-Type': 'application/json',
+                    'apikey': anonKey,
+                    'Authorization': `Bearer ${anonKey}`
+                };
+            }
+
+            async query(table, method = 'GET', body = null, filters = {}) {
+                let url = `${this.url}/rest/v1/${table}`;
+                
+                if (Object.keys(filters).length > 0 && method === 'GET') {
+                    const params = Object.keys(filters).map(key => 
+                        `${key}=eq.${encodeURIComponent(filters[key])}`
+                    ).join('&');
+                    url += '?' + params;
+                }
+
+                const options = { method, headers: this.headers };
+                if (body) options.body = JSON.stringify(body);
+
+                try {
+                    const response = await fetch(url, options);
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+                    return response.json();
+                } catch (error) {
+                    console.error('Query error:', error);
+                    return [];
+                }
+            }
+
+            async select(table, filters = {}) {
+                return this.query(table, 'GET', null, filters);
+            }
+        }
+
+        const supabase = new SupabaseClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
         const token = localStorage.getItem('token');
         const user = JSON.parse(localStorage.getItem('user') || '{}');
 
@@ -387,68 +405,61 @@
             window.location.href = 'index_login.html';
         }
 
-        // Load dashboard data
-        function loadDashboard() {
-            // Get users from localStorage (fallback)
-            const users = JSON.parse(localStorage.getItem('users') || '[]');
-            document.getElementById('totalUsers').textContent = users.length;
+        async function loadDashboard() {
+            try {
+                const users = await supabase.select('usuarios');
+                document.getElementById('totalUsers').textContent = users.length;
 
-            // Get histories from localStorage (fallback)
-            const histories = JSON.parse(localStorage.getItem('historias') || '[]');
-            document.getElementById('totalHistories').textContent = histories.length;
+                const atenciones = await supabase.select('atenciones');
+                document.getElementById('totalFormatos').textContent = atenciones.length;
 
-            // Get formatos from localStorage (fallback)
-            const formatos = JSON.parse(localStorage.getItem('formatos') || '[]');
-            document.getElementById('totalFormatos').textContent = formatos.length;
+                const today = new Date().toISOString().split('T')[0];
+                const todayCount = atenciones.filter(a => 
+                    a.created_at && a.created_at.startsWith(today)
+                ).length;
+                document.getElementById('todayCount').textContent = todayCount;
 
-            // Count today's records
-            const today = new Date().toISOString().split('T')[0];
-            const todayCount = histories.filter(h => {
-                const hDate = new Date(h.createdAt).toISOString().split('T')[0];
-                return hDate === today;
-            }).length;
-            document.getElementById('todayCount').textContent = todayCount;
+                loadRecentRecords(atenciones);
+                loadActiveUsers(users);
 
-            // Load recent histories
-            loadRecentHistories(histories);
-
-            // Load active users
-            loadActiveUsers(users);
+            } catch (error) {
+                console.error('Dashboard error:', error);
+            }
         }
 
-        function loadRecentHistories(histories) {
-            const container = document.getElementById('recentHistories');
-            if (histories.length === 0) {
-                container.innerHTML = '<li class="empty-state"><div class="empty-state-icon">📭</div><p>No hay historias aún</p></li>';
+        function loadRecentRecords(records) {
+            const container = document.getElementById('recentRecords');
+            if (!records || records.length === 0) {
+                container.innerHTML = '<li class="empty-state"><div class="empty-state-icon">📭</div><p>No hay atenciones registradas</p></li>';
                 return;
             }
 
-            const recent = histories.slice(-5).reverse();
-            container.innerHTML = recent.map(h => `
+            const recent = records.slice(-5).reverse();
+            container.innerHTML = recent.map(r => `
                 <li class="recent-item">
                     <div class="recent-info">
-                        <div class="recent-name">${h.nombrePaciente || 'Sin nombre'}</div>
+                        <div class="recent-name">${r.nombrePaciente || 'Sin nombre'}</div>
                         <div class="recent-detail">
-                            Documento: ${h.numeroDocumento || 'N/A'}<br>
-                            ${new Date(h.createdAt).toLocaleDateString('es-ES')}
+                            Documento: ${r.numeroDocumento || 'N/A'}<br>
+                            ${r.created_at ? new Date(r.created_at).toLocaleDateString('es-ES') : 'Fecha N/A'}
                         </div>
                     </div>
-                    <span class="recent-badge">${h.destino || 'Pendiente'}</span>
+                    <span class="recent-badge">${r.destino || 'Registrado'}</span>
                 </li>
             `).join('');
         }
 
         function loadActiveUsers(users) {
             const container = document.getElementById('activeUsers');
-            if (users.length === 0) {
-                container.innerHTML = '<li class="empty-state"><div class="empty-state-icon">👤</div><p>No hay usuarios</p></li>';
+            if (!users || users.length === 0) {
+                container.innerHTML = '<li class="empty-state"><div class="empty-state-icon">👤</div><p>No hay usuarios registrados</p></li>';
                 return;
             }
 
             container.innerHTML = users.map(u => `
                 <li class="recent-item">
                     <div class="recent-info">
-                        <div class="recent-name">${u.fullName || u.username}</div>
+                        <div class="recent-name">${u.full_name || u.username}</div>
                         <div class="recent-detail">
                             Usuario: ${u.username}
                         </div>
@@ -462,14 +473,12 @@
             if (confirm('¿Está seguro de que desea cerrar sesión?')) {
                 localStorage.removeItem('token');
                 localStorage.removeItem('user');
+                localStorage.removeItem('currentUser');
                 window.location.href = 'index_login.html';
             }
         }
 
-        // Load on startup
         loadDashboard();
-
-        // Refresh every 30 seconds
         setInterval(loadDashboard, 30000);
     </script>
 </body>
